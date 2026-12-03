@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selector Doctor · Automation Lab</title>
+<meta name="description" content="Paste a fragile UiPath selector or Automation Anywhere object properties. Selector Doctor flags the dynamic parts, prescribes a sturdier version with a fallback, and tests both against simulated page changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,600;75..125,800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --sheet:#fff; --line:#d6dce3; --rule:#e7ebef; --ink:#17222e; --muted:#5b6876;
+  --accent:#d9591f; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5;
+  --good:#1c7a4c; --good-soft:#ddf0e5; --warn:#966208; --warn-soft:#f6ebd2; --bad:#b0362c; --bad-soft:#f6dfdc;
+  --code:#f7f8fa;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141a; --sheet:#161d25; --line:#2a3542; --rule:#212a35; --ink:#e4eaf0; --muted:#93a1b0;
+  --accent:#f0814a; --accent-soft:#3a2216; --blue:#7fb0de; --blue-soft:#1b2a3a;
+  --good:#5ccb8e; --good-soft:#16301f; --warn:#e4b354; --warn-soft:#352a12; --bad:#ef8077; --bad-soft:#3b1d1a;
+  --code:#11171e; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px;margin-bottom:22px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+h1{font:800 clamp(34px,5.5vw,54px)/.95 var(--f-display);font-stretch:85%;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--muted);max-width:66ch;margin:10px 0 0;font-size:17px}
+.byline{font:600 12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.byline a{color:inherit}.byline b{color:var(--ink)}
+.edition{display:inline-block;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent);padding:3px 8px;border-radius:3px;margin-bottom:10px}
+.label{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.chip{font:500 14px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:6px 12px;border-radius:4px;cursor:pointer;text-align:left}
+.chip small{display:block;font:500 11px var(--f-mono);color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:var(--sheet);opacity:.75}
+.grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap}
+.sheet-h h2{font:800 19px var(--f-display);font-stretch:90%;margin:0;text-transform:uppercase}
+.sub-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+textarea{width:100%;min-height:190px;font:13px/1.65 var(--f-mono);color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical}
+.target{font-size:15px;margin:0}
+.target b{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.v{font:12.5px/1.45 var(--f-mono);word-break:break-all}
+td.v s{color:var(--muted)}
+td.k{font:600 12.5px var(--f-mono);white-space:nowrap}
+td.k small{display:block;font:500 10.5px var(--f-mono);color:var(--muted)}
+.pill{display:inline-block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.p-good{background:var(--good-soft);color:var(--good)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-bad{background:var(--bad-soft);color:var(--bad)}.p-blue{background:var(--blue-soft);color:var(--blue)}.p-mute{background:var(--rule);color:var(--muted)}
+.runs-desc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.runs-desc li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
+.runs-desc b{font:600 12px var(--f-mono);color:var(--muted)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.score.after{border:2px solid var(--good)}
+.score .n{font:800 44px/1 var(--f-display);font-stretch:85%;font-variant-numeric:tabular-nums}
+.score .n small{font-size:18px;color:var(--muted)}
+.score .bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.score .bar i{display:block;height:100%;background:var(--c);width:var(--w)}
+.score .meta{font:500 12.5px var(--f-mono);color:var(--muted)}
+.verdict{border:2px solid var(--ink);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.verdict h3{font:800 22px var(--f-display);font-stretch:90%;margin:0;text-transform:uppercase}
+.verdict p{margin:0;font-size:15px}
+.v-keep{border-color:var(--good)}.v-harden{border-color:var(--blue)}.v-parameterize{border-color:var(--warn)}.v-anchor{border-color:var(--accent)}.v-replace{border-color:var(--bad)}
+ul.finds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+ul.finds li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px}
+ul.finds li small{display:block;color:var(--muted);font-size:13.5px}
+ul.finds code{font:500 12.5px var(--f-mono)}
+.rx{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.rx-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--rule);flex-wrap:wrap}
+.rx pre{margin:0;padding:12px;background:var(--code);font:12.5px/1.65 var(--f-mono);white-space:pre-wrap;word-break:break-all}
+.rx p{margin:0;padding:10px 12px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.btn{font:600 15px var(--f-body);background:var(--accent);color:#fff;border:0;border-radius:5px;padding:9px 15px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.small{font-size:13px;padding:5px 10px}
+.tests td,.tests th{text-align:center}
+.tests td:first-child,.tests th:first-child{text-align:left}
+.tests td:first-child small{display:block;color:var(--muted);font-size:12.5px}
+.agent{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.alog{display:flex;flex-direction:column;gap:3px}
+.alog div{font:500 12.5px var(--f-mono);color:var(--blue)}
+.ai-out{white-space:pre-wrap;font-size:15.5px;line-height:1.6;margin:0}
+.note{font-size:14px;color:var(--muted);margin:0}
+.err{color:var(--bad);font-size:14.5px;margin:0}
+.how{margin-top:38px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+.how-h{grid-column:1/-1;font:800 26px var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0;border-top:2px solid var(--ink);padding-top:14px}
+.how h3{font:800 16px var(--f-display);font-stretch:90%;text-transform:uppercase;margin:0 0 6px}
+.how p{margin:0;color:var(--muted);font-size:15px}
+.how code{font:500 13px var(--f-mono);color:var(--ink)}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:95ch}
+.foot b{color:var(--ink)}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="edition">UI automation · Resilience · Maintenance</span>
+      <h1>Selector <em>Doctor</em></h1>
+      <p class="lede">Paste a UiPath selector or Automation Anywhere object properties that keep breaking. It flags the parts that change between runs, prescribes a sturdier version with a fallback, and tests both against simulated page changes before you touch Studio.</p>
+    </div>
+    <div class="byline"><a href="../">← Automation Lab</a><br>AI agent demo<br>Built by <b>Aidan Long</b></div>
+  </header>
+
+  <div class="cases" id="cases" aria-label="Sample selectors"></div>
+
+  <div class="grid">
+    <section class="sheet" aria-label="Selector">
+      <div class="sheet-h"><h2>1 · Selector</h2><span id="plat"></span></div>
+      <p class="target" id="target"></p>
+      <div>
+        <textarea id="src" spellcheck="false" aria-label="Selector or object properties"></textarea>
+        <p class="note" id="srcNote">Edit it or paste your own. A UiPath selector starts with <code>&lt;</code>; Automation Anywhere properties go one per line as <code>Property: value</code>.</p>
+        <p class="err" id="srcErr" hidden></p>
+      </div>
+      <div id="attrWrap">
+        <div class="sub-h"><span class="label">Attribute by attribute</span><span class="label">captured → prescribed</span></div>
+        <table><thead><tr><th>Attribute</th><th>Captured</th><th>Prescribed</th><th></th></tr></thead><tbody id="attrs"></tbody></table>
+      </div>
+      <div>
+        <div class="sub-h"><span class="label">Simulated test runs</span><span class="label">how the screen drifts</span></div>
+        <ul class="runs-desc" id="runsDesc"></ul>
+      </div>
+    </section>
+
+    <section class="sheet" aria-live="polite" aria-label="Diagnosis">
+      <div class="sheet-h"><h2>2 · Diagnosis</h2><span class="label">rules engine</span></div>
+      <div class="scores" id="scores"></div>
+      <div id="verdict"></div>
+      <div>
+        <div class="sub-h"><span class="label">Findings</span><span class="label" id="findCount"></span></div>
+        <ul class="finds" id="finds"></ul>
+      </div>
+      <div id="rx"></div>
+      <div>
+        <div class="sub-h"><span class="label">Test runs</span><span class="label">found the right element?</span></div>
+        <table class="tests"><thead id="testsH"></thead><tbody id="tests"></tbody></table>
+      </div>
+
+      <div class="agent">
+        <div class="sheet-h" style="border:0;padding:0"><h2>3 · Agent</h2><span class="label">Claude with tools</span></div>
+        <div class="alog" id="alog"></div>
+        <p class="ai-out" id="aiOut"></p>
+        <div id="agentRx"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="runAgent" type="button">Get a second opinion from the agent</button>
+          <button class="btn ghost" id="stopAgent" type="button" hidden>Stop</button>
+        </div>
+        <p class="note">Claude reads the selector and the rules engine's findings, writes its own fix, tests it against the same runs until it passes, and explains the trade-offs. Its version shows up next to the rules version; you choose.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="how">
+    <h2 class="how-h">How it works</h2>
+    <div><h3>Spot what drifts</h3><p>Each attribute is checked for the usual culprits: position (<code>idx</code>, table rows, DOM paths), generated IDs (hashes, <code>j_idt45</code>, WinForms class suffixes), record data in titles and labels, and state classes like <code>ng-star-inserted</code>.</p></div>
+    <div><h3>Prescribe, then prove it</h3><p>Dynamic parts become wildcards, record data becomes a variable, and position is dropped once something stable identifies the element. The original, the fix and the fallback all run against four simulated screens, with a look-alike button on each one to catch selectors that are too loose.</p></div>
+    <div><h3>An agent for the second opinion</h3><p>Claude gets <code>get_selector</code>, <code>analyze_selector</code>, <code>test_selector</code> and <code>submit_prescription</code>. It can only propose: nothing is applied until you copy it, and it must test its version before submitting.</p></div>
+  </section>
+  <footer class="foot">
+    <p><b>Simulated tests, not your app.</b> The test runs are generated from what you paste: they show how a selector holds up to typical drift, not a guarantee. Validate the result in UiPath Studio's selector editor or the Automation Anywhere Recorder before shipping.</p>
+    <p><b>Independent project.</b> Not affiliated with or endorsed by UiPath or Automation Anywhere. Don't paste selectors that reveal confidential systems, customer names or URLs; the samples are made up.</p>
+  </footer>
+</div>
+
+<script>
+// ---------- samples (all invented) ----------
+const SAMPLES = [
+  { name:"Vendor portal button", sub:"UiPath · web", target:"the <b>Submit invoice</b> button on a vendor portal's invoice page.",
+    text:`<html app='chrome.exe' title='Invoice #48213 - Vendor Portal' />
+<webctrl id='ctl00_MainContent_btnSubmit_8f3a2' tag='BUTTON' class='btn btn-primary is-focused' aaname='Submit invoice' idx='14' />`,
+    decoy:{aaname:"Save draft", id:"ctl00_MainContent_btnSave_8f3a2", class:"btn btn-secondary"}, decoyName:"Save draft button", anchor:"the “Invoice total” label above it" },
+  { name:"Claims app button", sub:"UiPath · desktop", target:"the <b>Approve</b> button in a WinForms claims app.",
+    text:`<wnd app='claimsdesk.exe' title='ClaimsDesk - Claim 2026-114582 [jsmith]' />
+<wnd ctrlname='pnlActions' />
+<wnd cls='WindowsForms10.BUTTON.app.0.141b42a_r9_ad1' aaname='Approve' idx='2' />`,
+    decoy:{aaname:"Reject"}, decoyName:"Reject button", anchor:"the “Decision” group label" },
+  { name:"Order grid cell", sub:"UiPath · web table", target:"the order-number cell for <b>one order</b> in a sortable grid.",
+    text:`<html app='msedge.exe' title='Open Orders (37) - OrderHub' />
+<webctrl tag='TABLE' id='ordersGrid' />
+<webctrl tag='TD' tableRow='7' tableCol='2' innertext='SO-104772' />`,
+    decoy:{innertext:"SO-104785"}, decoyName:"another order's cell", varName:"OrderNumber", anchor:"the “Order #” column header" },
+  { name:"Member portal button", sub:"Automation Anywhere · web", target:"the <b>Submit claim</b> button on a member portal, captured with the Recorder.",
+    text:`Window title: Claim #77120 - Member Portal - Google Chrome
+HTML Tag: BUTTON
+HTML ID: j_idt45:submitBtn
+HTML Name: j_idt45:submitBtn
+HTML Class: btn btn-primary ng-star-inserted
+HTML InnerText: Submit claim
+DOMXPath: /html/body/div[3]/div[2]/form/div[7]/button[2]
+Path: //*[@id='j_idt45:submitBtn']`,
+    decoy:{"HTML InnerText":"Cancel","HTML ID":"j_idt45:cancelBtn","HTML Name":"j_idt45:cancelBtn","HTML Class":"btn btn-link ng-star-inserted"}, decoyName:"Cancel button", anchor:"the “Claim summary” heading" },
+];
+const PASTE_SAMPLE = `<html app='chrome.exe' title='Dashboard - 14 tasks due - WorkQueue' />
+<webctrl tag='A' class='nav-link active css-1q2w3e' innertext='Reports' idx='5' />`;
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lc=s=>String(s??"").toLowerCase();
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const lit=s=>String(s??"").replace(/\{\{\w+\}\}|[*?]/g,"").replace(/[^A-Za-z0-9]/g,"").length;
+const hasVar=s=>/\{\{\w+\}\}/.test(String(s??""));
+const mk=(t,a)=>{ const n={t,a:{...a},l:{}}; for(const k in n.a) n.l[lc(k)]=n.a[k]; return n; };
+const clone=nodes=>nodes.map(n=>mk(n.t,n.a));
+const SPECIAL=/^(matching|fuzzylevel|omit):/i;
+
+// ---------- parse / serialize ----------
+function detect(raw){ return raw.trim().startsWith("<") ? "ui" : "aa"; }
+function parse(raw, plat){
+  if (plat==="ui"){
+    const out=[], re=/<\s*([\w-]+)((?:\s+[\w:-]+\s*=\s*(?:'[^']*'|"[^"]*"))*)\s*\/?\s*>/g; let m;
+    while ((m=re.exec(raw))){ const a={}; let am; const ar=/([\w:-]+)\s*=\s*(?:'([^']*)'|"([^"]*)")/g;
+      while((am=ar.exec(m[2]))) a[am[1]]=(am[2]??am[3]).replace(/&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
+      out.push(mk(m[1],a)); }
+    return out;
+  }
+  const win={}, obj={};
+  for (const line of raw.split(/\n/)){ const m=line.match(/^\s*([A-Za-z][\w .\/()-]{0,40}?)\s*(?::\s+|\t+|\s*=\s+|:$)(.*)$/); if(!m) continue;
+    const k=m[1].trim(), v=m[2].trim(); if(!v) continue;
+    if (/^(window( title)?|title)$/i.test(k)) win["Window title"]=v; else obj[k]=v; }
+  const out=[]; if (Object.keys(win).length) out.push(mk("window",win)); if (Object.keys(obj).length) out.push(mk("object",obj));
+  return out;
+}
+function serialize(nodes, plat){
+  if (plat==="ui") return nodes.map(n=>`<${n.t} `+Object.entries(n.a).map(([k,v])=>`${k}='${String(v).replace(/&/g,"&amp;").replace(/'/g,"&apos;")}'`).join(" ")+` />`).join("\n");
+  return nodes.flatMap(n=>Object.entries(n.a).map(([k,v])=>`${k}: ${v}`)).join("\n");
+}
+
+// ---------- rules ----------
+const VOL_CLASS=/^(ng-(star-inserted|touched|untouched|pristine|dirty|valid|invalid|tns-[\w-]+)|active|selected|current|focus(ed)?|hover(ed)?|disabled|open|show|showing|collapsed|expanded|is-[\w-]+|has-[\w-]+|(css|sc|jsx|emotion|makeStyles)-[\w-]+|_[A-Za-z0-9]{5,}|[\w-]*\d{3,}[\w-]*)$/i;
+const DESKTOP=/^(wnd|ctrl|uia|java|sap|wpf)$/i;
+function cat(k,v){ k=lc(k);
+  if (/^(idx|index|ordinal)$/.test(k)) return "pos";
+  if (/^(tablerow|rowname)$/.test(k)) return "row";
+  if (/^(tablecol|colname)$/.test(k)) return "col";
+  if (k==="domxpath") return "domxpath";
+  if (k==="path") return "xpath";
+  if (k==="css-selector") return "css";
+  if (/^(class|cls|html class)$/.test(k)) return "class";
+  if (/^(title|window title)$/.test(k)) return "title";
+  if (k==="name") return /\s/.test(v)?"text":"id";
+  if (/^(aaname|innertext|html innertext|text|visibleinnertext|html value|aria-label)$/.test(k)) return "text";
+  if (/^(id|parentid|ctrlid|automationid|html id|html name|ctrlname|data-testid|parentname)$/.test(k)) return "id";
+  if (/^(href|src|html href|url)$/.test(k)) return "url";
+  if (/^(app|tag|html tag|role|type|html type|control type|object type|technology)$/.test(k)) return "meta";
+  return "other";
+}
+function collapse(s){ let p; do{ p=s; s=s.replace(/\*[^A-Za-z0-9*]{0,3}\*/g,"*"); }while(s!==p); return s.replace(/\*[^A-Za-z0-9*]{1,3}$/,"*"); }
+function wildId(v){
+  let s=v.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi,"*").replace(/j_idt\d+/gi,"*")
+    .replace(/^(WindowsForms10\.[\w]+\.app)\.\S+$/i,"$1.*").replace(/^HwndWrapper\[[^\]]*\]$/i,"HwndWrapper[*]");
+  s=s.split(/([_\-:.\s\/]+)/).map(t=> t==="*"?t : /^(?=.*\d)(?=.*[a-f])[0-9a-f]{5,}$/i.test(t)?"*" : /^(ember|ext-gen|ext-comp|gwt-uid|ui-id|cdk|mat-input|mat-select|react-select|ng-tns-c)\d/i.test(t)?t.replace(/\d+$/,"*") : t.replace(/\d{3,}/g,"*")).join("");
+  return /WindowsForms10|HwndWrapper/.test(s)?s:collapse(s);
+}
+function wildText(v){
+  const s=v.replace(/\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b/g,"*").replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,"*")
+    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\b/gi,"*").replace(/[$€£]\s?\d[\d,]*(?:\.\d+)?/g,"*")
+    .replace(/\[[^\]\n]{1,40}\]/g,"[*]").replace(/\(\d+\)/g,"(*)").replace(/\d[\d,.\-\/]*\d/g,"*");
+  return collapse(s);
+}
+const SEVW={high:22,med:10,low:4,good:0};
+const sturdiness=F=>Math.round(100*Math.exp(-F.reduce((t,f)=>t+SEVW[f.sev],0)/60));
+
+function diagnose(nodes, plat, varName){
+  varName=varName||"RowKey";
+  const F=[], fx={}, last=nodes.length-1;
+  const tableCtx=n=>Object.keys(n.l).some(k=>/^(tablerow|rowname)$/.test(k))||/^(td|tr|th)$/i.test(n.l.tag||n.l["html tag"]||"")||/^(cell|row)$/i.test(n.l.role||"");
+  const isTop=(n,ni)=> plat==="aa" ? n.t==="window" : ni===0 && (nodes.length>1 || /^(html|wnd)$/i.test(n.t) && n.l.app!==undefined);
+  const web=nodes.some(n=>/^(html|webctrl)$/i.test(n.t))||plat==="aa";
+  nodes.forEach((n,ni)=>{
+    const where = plat==="aa" ? (n.t==="window"?"Window":"Object") : `<${n.t}>`+(nodes.length>1?(ni===0?" top":ni===last?" target":` level ${ni+1}`):"");
+    for (const [k,v] of Object.entries(n.a)){
+      if (SPECIAL.test(k)) { fx[ni+"|"+k]={action:"keep",value:v}; continue; }
+      const key=ni+"|"+k;
+      const add=(sev,title,detail,action,value,dyn)=>{ F.push({sev,ni,k,where,title,detail}); fx[key]={action:action||"keep",value:action==="drop"?null:(value??v),dyn:!!dyn}; };
+      fx[key]={action:"keep",value:v};
+      if (hasVar(v)){ add("good","Driven by data",`<code>${esc(k)}</code> takes its value from a variable, so it follows the record.`); continue; }
+      if (v==="*"){ add("low","Matches anything",`<code>${esc(k)}='*'</code> adds nothing. Drop it or keep a literal part.`,"drop"); continue; }
+      const c=cat(k,v);
+      if (c==="pos"){ add("high","Position index",`<code>${esc(k)}='${esc(v)}'</code> means “the ${esc(v)}th match”. Add or remove one element above it and the bot clicks the wrong thing or nothing.`,"drop"); continue; }
+      if (c==="row"){ add("high","Row position",`<code>${esc(k)}='${esc(v)}'</code> points at a row number. Sorting, filtering or a new record moves your row.`,"drop"); continue; }
+      if (c==="col"){ add("low","Column position",`<code>${esc(k)}='${esc(v)}'</code> is fine until someone reorders columns.`); continue; }
+      if (c==="domxpath"){ if (/\[\d+\]/.test(v)) add("high","Positional DOM path",`A full path with indexes like <code>div[7]</code> breaks with any layout change. ${plat==="aa"?"Untick it.":"Drop it."}`,"drop"); continue; }
+      if (c==="css"){ if (/nth-(child|of-type)|:eq\(|\d{3,}/.test(v)) add("med","Positional CSS selector","<code>nth-child</code> and generated names in a CSS path break when the layout changes. Lean on ID or label instead.","drop",null,true); continue; }
+      if (c==="xpath"){ fx[key]={action:"keep",value:v,pending:true}; continue; }
+      if (c==="class"){
+        if (DESKTOP.test(n.t)||plat==="ui"&&!web){ const w=wildId(v); if (w!==v) add("high","Build-specific window class",`<code>${esc(v)}</code> has a suffix the framework generates per build or session. Wildcard it: <code>${esc(w)}</code>.`,"wildcard",w,true); continue; }
+        const toks=v.split(/\s+/).filter(Boolean), vol=toks.filter(t=>VOL_CLASS.test(t)), st=toks.filter(t=>!VOL_CLASS.test(t));
+        const best=st.slice().sort((a,b)=>(b.includes("-")-a.includes("-"))||b.length-a.length)[0];
+        if (vol.length){ if (plat==="aa"||!best) add("med","State or generated classes",`${vol.map(t=>"<code>"+esc(t)+"</code>").join(", ")} come and go with page state or build. ${plat==="aa"?"Untick the class.":"Drop the class."}`,"drop",null,true);
+          else add("med","State or generated classes",`${vol.map(t=>"<code>"+esc(t)+"</code>").join(", ")} come and go with page state or build. Keep only the stable part: <code>*${esc(best)}*</code>.`,"wildcard","*"+best+"*",true); }
+        else if (toks.length>1 && plat==="ui") add("low","Exact class list",`An exact match on ${toks.length} classes breaks if the site adds one. <code>*${esc(best)}*</code> is safer.`,"wildcard","*"+best+"*");
+        continue; }
+      if (c==="title"||c==="text"){
+        if (c==="text" && ni===last && tableCtx(n)){ add("high","Hard-coded record",`<code>${esc(k)}='${esc(v)}'</code> only finds this one record. Pass it in from your data instead: <code>{{${esc(varName)}}}</code>.`,"variable",`{{${varName}}}`,true); continue; }
+        const w=wildText(v);
+        if (w!==v){ const top=c==="title"&&isTop(n,ni);
+          if (lit(w)<3){ if (top) add("high","Title is all record data",`Almost all of <code>${esc(v)}</code> changes per record. Use <code>*</code> and rely on the app.`,"wildcard","*",true);
+            else add("med","Label is all record data",`<code>${esc(v)}</code> changes per record and has nothing stable to keep. Drop it.`,"drop",null,true); }
+          else add(top?"high":"med", top?"Record data in the window title":"Record data in the label", `<code>${esc(v)}</code> carries numbers, dates or names that change every run. Wildcard them: <code>${esc(w)}</code>.`,"wildcard",w,true);
+        } else if (ni===last && c==="text" && lit(v)>=3) add("good","Readable label",`<code>${esc(k)}='${esc(v)}'</code> is what a person sees. It survives most redesigns.`);
+        else if (c==="title" && isTop(n,ni) && lit(v)<3 && !n.l.app) add("low","Loose window match",`A short or wildcard title with no <code>app</code> can attach to the wrong window.`);
+        continue; }
+      if (c==="id"||c==="other"){ const w=wildId(v);
+        if (w!==v){ const sev=c==="other"?"med":lc(k)==="html name"||lc(k)==="parentid"?"med":"high";
+          if (lit(w)<3) add(sev,"Generated ID",`<code>${esc(v)}</code> is generated at run time and nothing in it is stable. ${plat==="aa"?"Untick it.":"Drop it."}`,"drop",null,true);
+          else add(sev,"Generated ID",`Part of <code>${esc(v)}</code> is generated at run time, so it changes between sessions or builds. Wildcard it: <code>${esc(w)}</code>.`,"wildcard",w,true); }
+        else if (c==="id" && ni===last && lit(v)>=3) add("good","Stable ID",`<code>${esc(k)}='${esc(v)}'</code> looks hand-named by a developer. Keep it.`);
+        continue; }
+      if (c==="url"){ if (/[?#]|\d{3,}/.test(v)){ const w=collapse(v.replace(/[?#].*$/,"*").replace(/\d{3,}/g,"*")); add("med","Link with IDs or query",`<code>${esc(v)}</code> carries record IDs or a query string. Use <code>${esc(w)}</code>.`,"wildcard",w,true); } continue; }
+      if (c==="meta" && lc(k)==="app" && isTop(n,ni)) add("good","App pinned",`<code>app='${esc(v)}'</code> stops the bot attaching to another program's window.`);
+    }
+    if (plat==="ui" && isTop(n,ni) && DESKTOP.test(n.t) && !n.l.app) F.push({sev:"low",ni,k:"app",where,title:"No app attribute",detail:"Add <code>app='yourapp.exe'</code> to the top node so the bot can't attach to a look-alike window."});
+  });
+  // Automation Anywhere Path rewrite
+  const o=nodes[last]; const hardObj={};
+  if (o) for (const [k,v] of Object.entries(o.a)){ const f=fx[last+"|"+k]; if(f&&f.action!=="drop") hardObj[lc(k)]=f.value; }
+  const paths = plat==="aa" ? aaPaths(hardObj) : [];
+  if (o && plat==="aa") for (const [k,v] of Object.entries(o.a)) if (cat(k,v)==="xpath"){ const key=last+"|"+k;
+    const bad=/\[\d+\]/.test(v)||(v.match(/'([^']*)'|"([^"]*)"/g)||[]).some(q=>wildId(q.slice(1,-1))!==q.slice(1,-1));
+    if (bad){ if (paths[0]){ F.push({sev:"high",ni:last,k,where:"Object",title:"Path built on a generated ID",detail:`<code>${esc(v)}</code> uses a generated ID or position. Rewrite it on something stable: <code>${esc(paths[0])}</code>.`}); fx[key]={action:"rewrite",value:paths[0],dyn:true}; }
+      else { F.push({sev:"high",ni:last,k,where:"Object",title:"Path built on a generated ID",detail:`<code>${esc(v)}</code> uses a generated ID or position and nothing stable is left to rebuild it on. Untick it.`}); fx[key]={action:"drop",value:null,dyn:true}; } }
+    else { fx[key]={action:"keep",value:v}; F.push({sev:"good",ni:last,k,where:"Object",title:"Path on a stable attribute",detail:`<code>${esc(v)}</code> doesn't depend on position.`}); } }
+  // does anything still identify the target?
+  let identity=false;
+  if (o) for (const [k,v] of Object.entries(o.a)){ const c=cat(k,v), f=fx[last+"|"+k]; if(!f||f.action==="drop"||!["id","text","title","xpath","url","other"].includes(c)) continue; if(hasVar(f.value)||lit(f.value)>=3) identity=true; }
+  if (o && !identity){
+    F.push({sev:"high",ni:last,k:"",where:plat==="aa"?"Object":`<${o.t}> target`,title:"Nothing identifies this element",detail:"Only its type and position point to it. After a layout change the bot can land on a sibling. Add an anchor (a nearby label that never changes) or a fuzzy match."});
+    for (const [k,v] of Object.entries(o.a)){ const c=cat(k,v); if (["pos","row","domxpath"].includes(c)){ fx[last+"|"+k]={action:"keep",value:v}; } }
+  }
+  const hardened=nodes.map((n,ni)=>{ const a={}; for (const [k,v] of Object.entries(n.a)){ const f=fx[ni+"|"+k]||{action:"keep",value:v}; if(f.action!=="drop") a[k]=f.value; } return mk(n.t,a); });
+  return {findings:F, fx, hardened, paths, identity};
+}
+function aaPaths(o){
+  const tag=lc(o["html tag"]||"*")||"*", out=[];
+  const t=o["html innertext"]; if (t && !/[*?{}]/.test(t) && lit(t)>=3 && !/['"]/.test(t)) out.push(`//${tag}[normalize-space(.)='${t.trim()}']`);
+  for (const [key,attr] of [["html id","id"],["html name","name"]]){ const v=o[key]; if(!v||/['"]/.test(v)) continue;
+    const frag=v.split(/[*?]/).sort((a,b)=>b.length-a.length)[0]; if (lit(frag)>=3) out.push(/[*?]/.test(v)?`//${tag}[contains(@${attr},'${frag}')]`:`//${tag}[@${attr}='${v}']`); }
+  return [...new Set(out)];
+}
+
+// ---------- matcher ----------
+function wild(pat, val){ const re=new RegExp("^"+pat.split(/(\*|\?)/).map(x=>x==="*"?".*":x==="?"?".":escRe(x)).join("")+"$","is"); return re.test(String(val)); }
+function sim(a,b){ a=lc(a); b=lc(b); if(a===b) return 1; const m=a.length,n=b.length; if(!m||!n) return 0; let p=[...Array(n+1).keys()];
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return 1-p[n]/Math.max(m,n); }
+const XMAP={id:"html id",name:"html name",class:"html class",href:"html href",type:"html type",value:"html value"};
+const norm=s=>String(s??"").replace(/\s+/g," ").trim();
+function xpathEval(xp, a){
+  xp=xp.trim();
+  if (/^\/[^/]/.test(xp)) return wild(xp, a["domxpath"]??"") ;
+  const m=xp.match(/^\/\/([\w*-]+)(?:\[(.*)\])?$/s); if(!m) return null;
+  if (m[1]!=="*" && lc(m[1])!==lc(a["html tag"]??"")) return false;
+  if (!m[2]) return true;
+  const val=k=>{ if(k==="."||k==="text()") return a["html innertext"]??""; const mm=k.match(/^@([\w-]+)$/); return mm ? (a[XMAP[lc(mm[1])]||("html "+lc(mm[1]))]??null) : undefined; };
+  for (const t0 of m[2].split(/\s+and\s+/i)){ const t=t0.trim(); let r=null, q;
+    if ((q=t.match(/^normalize-space\((\.|text\(\))?\)\s*=\s*(['"])(.*)\2$/s))) r=norm(val(q[1]||"."))===q[3];
+    else if ((q=t.match(/^(@[\w-]+|\.|text\(\))\s*=\s*(['"])(.*)\2$/s))) { const v=val(q[1]); r=v!=null && v===q[3]; }
+    else if ((q=t.match(/^(contains|starts-with)\((@[\w-]+|\.|text\(\)|normalize-space\((?:\.|text\(\))?\))\s*,\s*(['"])(.*)\3\)$/s))) { const v=q[2].startsWith("normalize")?norm(val(".")):val(q[2]); r = v==null?false : q[1]==="contains"?v.includes(q[4]):v.startsWith(q[4]); }
+    if (r===null) return null; if (!r) return false; }
+  return true;
+}
+function bindVars(pat, k, target){
+  if (!hasVar(pat)) return pat;
+  const tv = target.nodes.map(n=>n.l[lc(k)]).find(v=>v!==undefined);
+  if (tv===undefined) return pat.replace(/\{\{\w+\}\}/g,"*");
+  const parts=pat.split(/(\{\{\w+\}\}|\*|\?)/).filter(x=>x!=="");
+  const m=String(tv).match(new RegExp("^"+parts.map(x=>/^\{\{/.test(x)||x==="*"?"(.*?)":x==="?"?"(.)":escRe(x)).join("")+"$","is"));
+  if (!m) return pat.replace(/\{\{\w+\}\}/g,"*");
+  let g=1; return parts.map(x=> /^\{\{/.test(x) ? m[g++] : (x==="*"||x==="?") ? (g++,x) : x).join("");
+}
+function nodeMatch(s, e, target){
+  if (lc(s.t)!==lc(e.t)) return false; let unknown=false;
+  for (const [k,v0] of Object.entries(s.a)){ if (SPECIAL.test(k)) continue; const kk=lc(k);
+    if (kk==="path"){ const r=xpathEval(v0,e.l); if(r===null){unknown=true;continue;} if(!r) return false; continue; }
+    const v=bindVars(v0,k,target), ev=e.l[kk];
+    if (ev===undefined){ if (v==="*") continue; return false; }
+    const mode=lc(s.l["matching:"+kk]||"");
+    if (mode==="regex"){ try{ if(!new RegExp(v).test(ev)) return false; }catch{ unknown=true; } continue; }
+    if (mode==="fuzzy"){ if (sim(ev,v) < (+s.l["fuzzylevel:"+kk]||0.8)) return false; continue; }
+    if (!wild(v,ev)) return false; }
+  return unknown?null:true;
+}
+function elMatch(S, el, target){
+  const E=el.nodes; if(!S.length) return false;
+  const lr=nodeMatch(S[S.length-1],E[E.length-1],target); if (lr===false) return false;
+  let j=0; for (let i=0;i<S.length-1;i++){ while(j<E.length-1 && nodeMatch(S[i],E[j],target)!==true) j++; if (j>=E.length-1) return false; j++; }
+  return lr;
+}
+function runOne(S, run){
+  const target=run.els.find(e=>e.target); let unknown=false; const hits=[];
+  for (const el of run.els){ const r=elMatch(S,el,target); if(r===null) unknown=true; else if(r) hits.push(el); }
+  if (unknown && !hits.length) return {r:"unknown", t:"can't simulate", hits:0};
+  if (!hits.length) return {r:"miss", t:"not found", hits:0};
+  if (hits.length>1) return {r:"ambiguous", t:`${hits.length} matches`, hits:hits.length};
+  return hits[0].target ? {r:"pass", t:"found", hits:1} : {r:"wrong", t:"wrong element", hits:1};
+}
+const runAll=S=>C.runs.map(run=>runOne(S,run));
+const passCount=res=>res.filter(x=>x.r==="pass").length;
+
+// ---------- simulated runs ----------
+function mutateSeg(s, seed, letters){
+  let r=s.replace(/\d/g,d=>String((+d+3*seed+4)%10));
+  r=r.split(/(\s+)/).filter(t=>!/^(ng-star-inserted|ng-touched|ng-pristine|active|selected|focus(ed)?|is-[\w-]+)$/i.test(t)).join("");
+  if (r===s && letters) r=s.replace(/[A-Za-z]{3,}/g,w=>w.replace(/[a-z]/g,c=>String.fromCharCode(97+(c.charCodeAt(0)-97+seed+2)%26)).replace(/[A-Z]/g,c=>String.fromCharCode(65+(c.charCodeAt(0)-65+seed+2)%26)));
+  return r;
+}
+function alignMutate(v, pat, seed, letters){
+  const parts=pat.split(/(\*|\?|\{\{\w+\}\})/).filter(x=>x!=="");
+  const m=String(v).match(new RegExp("^"+parts.map(x=>x==="*"||/^\{\{/.test(x)?"(.*?)":x==="?"?"(.)":escRe(x)).join("")+"$","is"));
+  if (!m) return mutateSeg(v,seed,letters);
+  let g=1; return parts.map(x=>(x==="*"||x==="?"||/^\{\{/.test(x))?mutateSeg(m[g++],seed,letters):x).join("");
+}
+function shiftPos(k,v,n){ const c=cat(k,v);
+  if (c==="pos"&&/^\d+$/.test(v)) return String(Math.max(1,+v+n));
+  if (c==="row"&&/^\d+$/.test(v)) return String(Math.max(1,+v+3*n));
+  if (c==="domxpath") return v.replace(/\[(\d+)\](?!.*\[\d+\])/,(m,d)=>`[${Math.max(1,+d+n)}]`);
+  return v; }
+function buildRuns(nodes, fx, decoyOv){
+  const base=nodes.map(n=>mk(n.t,Object.fromEntries(Object.entries(n.a).filter(([k])=>!SPECIAL.test(k)))));
+  const last=base.length-1;
+  const decoy=clone(base); const dn=decoy[last];
+  if (decoyOv){ for (const [k,v] of Object.entries(decoyOv)){ const ek=Object.keys(dn.a).find(x=>lc(x)===lc(k)); if(ek) dn.a[ek]=v; } }
+  else for (const [k,v] of Object.entries(dn.a)){ const c=cat(k,v); if(c==="text") dn.a[k]="Cancel"; else if(c==="id") dn.a[k]=v.replace(/[A-Za-z]{3,}(?=[^A-Za-z]*$)/,"Cancel"); }
+  for (const [k,v] of Object.entries(dn.a)){ const c=cat(k,v); if(["pos","row","domxpath"].includes(c)){ const d=v.match(/(\d+)\](?!.*\[\d+\])/)||v.match(/^(\d+)$/); const cur=d?+d[1]:2; dn.a[k]=shiftPos(k,v,cur>1?-1:1); } }
+  const fix=el=>el.map(n=>mk(n.t,n.a));
+  const mut=(el,seed)=>fix(el.map((n,ni)=>({t:n.t,a:Object.fromEntries(Object.entries(n.a).map(([k,v])=>{ const f=fx[ni+"|"+k]; const c=cat(k,v);
+      if (!f||["pos","row","col","domxpath"].includes(c)) return [k,v];
+      const letters=c==="title"||c==="text";
+      if (f.action==="wildcard"||f.action==="variable") return [k,alignMutate(v,f.value,seed,letters)];
+      if (f.dyn) return [k, c==="xpath" ? v : mutateSeg(v,seed,letters)];
+      return [k,v]; }))})));
+  const shift=el=>fix(el.map(n=>({t:n.t,a:Object.fromEntries(Object.entries(n.a).map(([k,v])=>[k,shiftPos(k,v,1)]))})));
+  const E=(nodes,target)=>({nodes,target});
+  // keep the element's own Path/DOMXPath in sync with mutated IDs
+  const sync=el=>{ const o=el[el.length-1]; if (o.l.path && o.l["html id"]) { o.a[Object.keys(o.a).find(k=>lc(k)==="path")]=`//*[@id='${o.l["html id"]}']`; } return el; };
+  return [
+    {name:"As captured", what:"The screen you recorded.", els:[E(base,true),E(fix(decoy),false)]},
+    {name:"Next day", what:"New record and session: numbers, dates, generated IDs and state classes change.", els:[E(sync(mut(base,1)),true),E(sync(mut(decoy,1)),false)]},
+    {name:"Layout shift", what:"A banner or extra row pushes things down: idx, row numbers and DOM paths move by one.", els:[E(shift(base),true),E(shift(decoy),false)]},
+    {name:"Both", what:"Another day plus the layout shift.", els:[E(sync(shift(mut(base,2))),true),E(sync(shift(mut(decoy,2))),false)]},
+  ];
+}
+
+// ---------- fallback + verdict ----------
+function fallbackFor(d, plat, anchor){
+  const H=d.hardened, last=H.length-1;
+  if (plat==="aa"){
+    const win=H.find(n=>n.t==="window"), o=H[last]; const alt=d.paths[1]||null;
+    if (!alt) return {nodes:null, note:`No second stable attribute to build a backup on. Wrap the step in Try/Catch and capture the object again against ${anchor||"a nearby label that never changes"}; an image or OCR match is the last resort, with an alert so someone fixes the object.`};
+    const a={}; if (o.l["html tag"]) a[Object.keys(o.a).find(k=>lc(k)==="html tag")]=o.l["html tag"]; a.Path=alt;
+    const nodes=[...(win?[mk("window",win.a)]:[]), mk("object",a)];
+    return {nodes, note:`A second object built on a different stable attribute. Put it in the Catch block of a Try/Catch, so the bot only uses it when the first one isn't found. Last resort: an image or OCR match, with an alert so someone fixes the object.`};
+  }
+  const nodes=clone(H), t=nodes[last];
+  for (const [k,v] of Object.entries(t.a)){ const c=cat(k,v); if (c==="id"||c==="class"||c==="col"||c==="url"||c==="other") delete t.a[k]; }
+  const tk=Object.keys(t.a).find(k=>cat(k,t.a[k])==="text" && !hasVar(t.a[k]) && !SPECIAL.test(k));
+  if (tk){ t.a["matching:"+tk]="fuzzy"; t.a["fuzzylevel:"+tk]="0.8"; }
+  const fixed=nodes.map(n=>mk(n.t,n.a));
+  const hasText=!!tk||Object.values(t.a).some(hasVar);
+  if (!hasText) return {nodes:null, note:`Nothing readable to fall back on. In Modern activities, add ${anchor||"a nearby label that never changes"} as an anchor on the target; image targeting is the last resort.`};
+  return {nodes:fixed, note:`Fuzzy backup that ignores IDs and classes entirely. In Modern activities, keep the strict selector and add this as the fuzzy selector, plus ${anchor||"a nearby label that never changes"} as an anchor. Image targeting is the last resort.`};
+}
+const VERDICT={
+  keep:{t:"Keep it", d:"Already sturdy. Nothing here changes between runs."},
+  harden:{t:"Harden with wildcards", d:"The element is fine; a few values change between runs. Wildcard them and drop the position."},
+  parameterize:{t:"Drive it from data", d:"The selector hard-codes one record. Pass the record in as a variable so the bot finds the right one every time."},
+  anchor:{t:"Add an anchor or fuzzy fallback", d:"Wildcards alone can't single this element out. Anchor it to a stable label next to it, or match its text fuzzily."},
+  replace:{t:"Move off the UI", d:"This screen is too unstable to automate reliably. Use an API, a data export or a table-scraping step instead."},
+};
+function verdictFor(){
+  const F=C.d.findings.filter(f=>f.sev!=="good");
+  if (!F.length && passCount(C.orig.res)===C.runs.length) return "keep";
+  if (Object.values(C.d.fx).some(f=>f.action==="variable")) return "parameterize";
+  if (!C.d.identity || passCount(C.hard.res)<C.runs.length) return "anchor";
+  return "harden";
+}
+
+// ---------- state + analysis ----------
+let C=null;
+function load(i){
+  const s = i==="paste" ? {name:"Your selector", target:"", text:PASTE_SAMPLE} : SAMPLES[i];
+  C = {idx:i, sample:i==="paste"?null:s, raw:s.text, agent:null};
+  $("src").value=s.text; analyze(); render(); resetAgent();
+}
+function analyze(){
+  const s=C.sample||{};
+  C.plat=detect(C.raw); C.nodes=parse(C.raw,C.plat); C.err=null;
+  if (!C.nodes.length || (C.plat==="aa" && !C.nodes.some(n=>n.t==="object"))) { C.err = C.plat==="ui" ? "Couldn't read any nodes. A UiPath selector looks like <webctrl tag='BUTTON' aaname='Submit' />." : "Couldn't read any properties. Put one per line, like HTML ID: submitBtn."; return; }
+  C.d=diagnose(C.nodes,C.plat,s.varName);
+  C.runs=buildRuns(C.nodes,C.d.fx,s.decoy);
+  C.orig={nodes:C.nodes, score:sturdiness(C.d.findings), res:runAll(C.nodes)};
+  C.hard={nodes:C.d.hardened, score:sturdiness(diagnose(C.d.hardened,C.plat,s.varName).findings), res:runAll(C.d.hardened)};
+  C.fb=fallbackFor(C.d,C.plat,s.anchor); C.fb.res=C.fb.nodes?runAll(C.fb.nodes):null;
+  C.verdict=verdictFor();
+}
+
+// ---------- render ----------
+const PLAT={ui:"UiPath selector", aa:"Automation Anywhere object properties"};
+function renderCases(){
+  $("cases").innerHTML=`<span class="label" style="margin-right:4px">Samples</span>`+SAMPLES.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${C&&C.idx===i}">${esc(s.name)}<small>${esc(s.sub)}</small></button>`).join("")
+    +`<button class="chip" data-i="paste" aria-pressed="${C&&C.idx==="paste"}">Paste your own<small>UiPath or Automation Anywhere</small></button>`;
+}
+const ACT={keep:'<span class="pill p-good">keep</span>',wildcard:'<span class="pill p-blue">wildcard</span>',variable:'<span class="pill p-warn">variable</span>',drop:'<span class="pill p-bad">drop</span>',rewrite:'<span class="pill p-blue">rewrite</span>'};
+function renderLeft(){
+  $("plat").innerHTML=`<span class="pill p-mute">Detected: ${esc(PLAT[C.plat])}</span>`;
+  $("target").innerHTML = C.sample ? `Targets ${C.sample.target}` : "Your selector. The test runs below are generated from it, with a look-alike sibling on every screen.";
+  $("srcErr").hidden=!C.err; $("srcErr").textContent=C.err||"";
+  $("attrWrap").hidden=!!C.err;
+  if (C.err){ $("runsDesc").innerHTML=""; return; }
+  $("attrs").innerHTML=C.nodes.map((n,ni)=>Object.entries(n.a).map(([k,v])=>{ const f=C.d.fx[ni+"|"+k]||{action:"keep",value:v};
+    const act = f.action==="drop" && C.plat==="aa" ? '<span class="pill p-bad">untick</span>' : ACT[f.action]||"";
+    const where = C.plat==="aa" ? (n.t==="window"?"window":"object") : `<${n.t}>`;
+    return `<tr><td class="k">${esc(k)}<small>${esc(where)}</small></td><td class="v">${esc(v)}</td><td class="v">${f.action==="drop"?"<s>—</s>":esc(f.value)}</td><td>${act}</td></tr>`; }).join("")).join("");
+  const dn = C.sample&&C.sample.decoyName ? C.sample.decoyName : "a look-alike sibling";
+  $("runsDesc").innerHTML=C.runs.map((r,i)=>`<li><b>${i+1}</b><span><b style="color:var(--ink);font:600 14px var(--f-body)">${esc(r.name)}.</b> ${esc(r.what)}</span></li>`).join("")+`<li><b>+</b><span>Every screen also has ${esc(dn)}, so a selector that's too loose shows up as <i>wrong element</i> or <i>2 matches</i>.</span></li>`;
+}
+function scoreCard(lbl, sc, res, cls){
+  const col = sc>=80?"var(--good)":sc>=50?"var(--warn)":"var(--bad)";
+  return `<div class="score ${cls}"><span class="label">${lbl}</span><span class="n">${sc}<small> / 100</small></span><span class="bar" style="--c:${col};--w:${sc}%"><i></i></span><span class="meta">Sturdiness · passes ${passCount(res)} of ${res.length} runs</span></div>`;
+}
+const RES={pass:"p-good",miss:"p-bad",wrong:"p-bad",ambiguous:"p-warn",unknown:"p-mute"};
+function rxBox(title, nodes, note, id){
+  return `<div class="rx"><div class="rx-h"><span class="label">${title}</span>${nodes?`<button class="btn ghost small" data-copy="${id}" type="button">Copy</button>`:""}</div>${nodes?`<pre id="${id}">${esc(serialize(nodes,C.plat))}</pre>`:""}${note?`<p>${note}</p>`:""}</div>`;
+}
+function renderRight(){
+  if (C.err){ ["scores","verdict","finds","rx","tests","testsH","findCount"].forEach(id=>$(id).innerHTML=""); return; }
+  $("scores").innerHTML=scoreCard("Before",C.orig.score,C.orig.res,"")+scoreCard("After",C.hard.score,C.hard.res,"after");
+  const v=VERDICT[C.verdict];
+  $("verdict").innerHTML=`<div class="verdict v-${C.verdict}"><span class="label">Verdict</span><h3>${esc(v.t)}</h3><p>${esc(v.d)}</p></div>`;
+  const order={high:0,med:1,low:2,good:3}, F=C.d.findings.slice().sort((a,b)=>order[a.sev]-order[b.sev]);
+  const SP={high:'<span class="pill p-bad">high</span>',med:'<span class="pill p-warn">med</span>',low:'<span class="pill p-blue">low</span>',good:'<span class="pill p-good">good</span>'};
+  $("findCount").textContent=`${F.filter(f=>f.sev!=="good").length} issues`;
+  $("finds").innerHTML=F.map(f=>`<li>${SP[f.sev]}<span><b>${esc(f.title)}</b> <span class="label" style="font-size:10px">${esc(f.where)}</span><small>${f.detail}</small></span></li>`).join("")||`<li><span class="pill p-good">ok</span><span>Nothing fragile found.</span></li>`;
+  const aaNote = C.plat==="aa" ? "Tick only these properties in the Recorder object; untick the rest." : "Paste into the selector editor and click Validate against the live app.";
+  $("rx").innerHTML = rxBox("Prescription · sturdier version", C.d.hardened, aaNote, "rxMain") + `<div style="height:10px"></div>` + rxBox("Fallback", C.fb.nodes, esc(C.fb.note), "rxFb");
+  const cols=[["Original",C.orig.res],["Prescription",C.hard.res]]; if (C.fb.res) cols.push(["Fallback",C.fb.res]); if (C.agent&&C.agent.res) cols.push(["Agent",C.agent.res]);
+  $("testsH").innerHTML=`<tr><th>Run</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>`;
+  $("tests").innerHTML=C.runs.map((r,i)=>`<tr><td>${i+1} · ${esc(r.name)}</td>${cols.map(c=>`<td><span class="pill ${RES[c[1][i].r]}">${esc(c[1][i].t)}</span></td>`).join("")}</tr>`).join("");
+}
+function renderAgentRx(){
+  const A=C.agent; if (!A){ $("agentRx").innerHTML=""; return; }
+  const v=VERDICT[A.verdict]||{t:A.verdict};
+  $("agentRx").innerHTML = `<div class="rx"><div class="rx-h"><span class="label">Agent's prescription · ${esc(v.t)} · ${A.res?`passes ${passCount(A.res)} of ${A.res.length}`:"didn't parse"} · sturdiness ${A.score??"—"}</span><button class="btn ghost small" data-copy="agMain" type="button">Copy</button></div><pre id="agMain">${esc(A.primary)}</pre>${A.fallback?`<p><b>Fallback</b></p><pre id="agFb">${esc(A.fallback)}</pre>`:""}${A.explanation?`<p>${esc(A.explanation)}</p>`:""}</div>`;
+}
+function render(){ renderCases(); renderLeft(); renderRight(); renderAgentRx(); syncAI(); }
+
+// ---------- events ----------
+$("cases").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(!b||busy) return; load(b.dataset.i==="paste"?"paste":+b.dataset.i); });
+let tmr=null; $("src").addEventListener("input",e=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ C.raw=e.target.value; C.agent=null; analyze(); render(); },300); });
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-copy]"); if(!b) return; const el=$(b.dataset.copy); if(!el) return;
+  try{ await navigator.clipboard.writeText(el.textContent); b.textContent="Copied"; }catch{ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Selected"; }
+  setTimeout(()=>b.textContent="Copy",1400); });
+
+// ---------- Claude agent (through the Automation Lab proxy) ----------
+const PROXY_URL="https://swb-advisor.aidan-rs-long.workers.dev";
+const APP="selector-doctor";
+let busy=false, ctl=null, tests=0;
+const alog=t=>{ const d=document.createElement("div"); d.textContent="› "+t; $("alog").appendChild(d); };
+const runsOut=res=>C.runs.map((r,i)=>({run:r.name, what_changes:r.what, result:res[i].t}));
+const issuesOut=F=>F.filter(f=>f.sev!=="good").map(f=>({severity:f.sev, where:f.where, attribute:f.k, issue:f.title+": "+f.detail.replace(/<[^>]+>/g,"")}));
+function tryCandidate(text){
+  const t=String(text||"").trim(); if(!t) return {error:"Empty selector."};
+  if (detect(t)!==C.plat) return {error:`Wrong format: this case is ${PLAT[C.plat]}. ${C.plat==="ui"?"Write XML nodes like <webctrl ... />.":"Write one Property: value per line."}`};
+  const nodes=parse(t,C.plat); if(!nodes.length) return {error:"Couldn't parse it."};
+  const d=diagnose(nodes,C.plat,(C.sample||{}).varName), res=runAll(nodes);
+  return {nodes, res, score:sturdiness(d.findings), issues:issuesOut(d.findings)};
+}
+const TOOLS={
+  get_selector(){ alog("Read the selector"); return {platform:PLAT[C.plat], target:C.sample?C.sample.target.replace(/<[^>]+>/g,""):"Not stated (pasted by the visitor).", selector:C.raw,
+    lookalike_on_every_screen:C.sample&&C.sample.decoyName||"a sibling with a different label", anchor_hint:C.sample&&C.sample.anchor||null,
+    test_runs:C.runs.map(r=>({run:r.name, what_changes:r.what}))}; },
+  analyze_selector(){ alog("Ran the rules engine"); return {sturdiness:C.orig.score, original_runs:runsOut(C.orig.res), issues:issuesOut(C.d.findings),
+    rules_fix:serialize(C.d.hardened,C.plat), rules_fix_sturdiness:C.hard.score, rules_fix_runs:runsOut(C.hard.res), rules_verdict:C.verdict}; },
+  test_selector({selector}){ if (++tests>8) return {error:"Test limit reached. Submit your best version."}; alog("Tested a candidate");
+    const r=tryCandidate(selector); if (r.error) return r; return {sturdiness:r.score, passes:`${passCount(r.res)} of ${r.res.length}`, runs:runsOut(r.res), remaining_issues:r.issues}; },
+  submit_prescription({primary, fallback, verdict, explanation}){
+    const r=tryCandidate(primary); if (r.error) return r;
+    C.agent={primary:serialize(r.nodes,C.plat), fallback:fallback?String(fallback).slice(0,1500):"", verdict:VERDICT[verdict]?verdict:"harden", explanation:String(explanation||"").slice(0,400), res:r.res, score:r.score};
+    alog("Submitted a prescription"); renderRight(); renderAgentRx();
+    return {ok:true, passes:`${passCount(r.res)} of ${r.res.length}`, sturdiness:r.score, note:"Shown to the person next to the rules version. They decide."}; },
+};
+async function callProxy(messages, signal){
+  let r,j; try{ r=await fetch(PROXY_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app:APP,messages}),signal}); }
+  catch(e){ throw {code:e&&e.name==="AbortError"?"cancelled":"upstream_error"}; }
+  try{ j=await r.json(); }catch{ j={}; }
+  if (!r.ok||!Array.isArray(j.content)) throw {code:j.code||"upstream_error"};
+  return j;
+}
+const ERR={daily_limit:"You've hit today's limit for agent runs. The rules-based prescription above still works.",budget:"The agent is paused for this month. The rules-based prescription above still works.",rate_limited:"Too many requests right now. Try again in a minute.",forbidden:"The agent only runs on this site.",too_long:"That selector is too long for the agent.",unknown_app:"The agent isn't set up yet. The rules-based prescription above still works.",upstream_error:"The connection dropped. Try again."};
+async function runAgent(){
+  if (busy||C.err) return; busy=true; tests=0; syncAI(); $("stopAgent").hidden=false; resetAgent(); C.agent=null; renderRight(); ctl=new AbortController();
+  const st=document.createElement("div"); st.textContent="› Working…"; $("alog").appendChild(st);
+  const msgs=[{role:"user",content:"Diagnose this selector and prescribe a sturdier version."}];
+  try{
+    for (let step=0; step<12; step++){
+      const j=await callProxy(msgs,ctl.signal); msgs.push({role:"assistant",content:j.content});
+      const text=j.content.filter(b=>b.type==="text").map(b=>b.text).join(""); if(text) $("aiOut").textContent=text;
+      const uses=j.content.filter(b=>b.type==="tool_use"); if (j.stop_reason!=="tool_use"||!uses.length) break;
+      msgs.push({role:"user",content:uses.map(u=>{ let out; try{ out=TOOLS[u.name]?TOOLS[u.name](u.input||{}):{error:"Unknown tool"}; }catch(e){ out={error:String(e)}; } return {type:"tool_result",tool_use_id:u.id,content:JSON.stringify(out)}; })});
+    }
+    st.remove();
+  }catch(e){ st.textContent = e.code==="cancelled" ? "› Stopped." : "› "+(ERR[e.code]||ERR.upstream_error); }
+  finally{ busy=false; $("stopAgent").hidden=true; syncAI(); }
+}
+function resetAgent(){ $("alog").innerHTML=""; $("aiOut").textContent=""; $("agentRx").innerHTML=""; }
+function syncAI(){ $("runAgent").disabled=busy||!C||!!C.err; }
+$("runAgent").onclick=runAgent; $("stopAgent").onclick=()=>ctl&&ctl.abort();
+
+// ---------- boot ----------
+load(0);
+</script>
+</body>
+</html>
