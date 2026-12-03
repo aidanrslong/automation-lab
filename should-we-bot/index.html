@@ -804,7 +804,7 @@ What each platform is for, from each vendor's documentation:
 Write 180-240 words of plain text, no markdown symbols. Use exactly these labeled paragraphs: "Verdict:" (feasibility, potential, ease, hours saved and payback from the tool), "Platform:" (which platform and why, in one or two sentences; if you would choose differently than the tool, say so and why; mention a pairing if useful), "How I'd build it:" (the concrete design in order, naming that platform's components), "Version 1 in two weeks:" (the smallest slice worth shipping first), "Risks:" (the one or two that matter most). If details_missing_from_description is not empty, do not invent them: say the numbers are placeholders, ask for exactly those details, and give only a provisional view.`;
 function syncAI(){ $("runAgent").disabled = busy || !sample || !state.desc.trim(); }
 function bubble(cls,text){ const el=document.createElement(cls==="q"?"div":"p"); el.className=cls==="q"?"msg-q":"ai-out"; el.textContent=text; $("chat").appendChild(el); return el; }
-const ERR={not_granted:"The advisor needs your OK to use Claude. Reload the page to be asked again.", rate_limited:"Too many requests right now. Try again in a minute.", session_expired:"Sign in to Claude again to use the advisor.", sampling_disabled:"Claude isn't available on this account.", refused:"The advisor couldn't answer that. Try rephrasing.", upstream_error:"The connection dropped. Try again."};
+const ERR={daily_limit:"You've hit today's limit for AI reviews. Try again tomorrow, or open the Claude version below.", budget:"The AI review is paused for this month. You can still run it in the Claude version below.", forbidden:"The AI review only runs on this site.", too_long:"That conversation is too long. Click Review my task to start over.", not_granted:"The advisor needs your OK to use Claude. Reload the page to be asked again.", rate_limited:"Too many requests right now. Try again in a minute.", session_expired:"Sign in to Claude again to use the advisor.", sampling_disabled:"Claude isn't available on this account.", refused:"The advisor couldn't answer that. Try rephrasing.", upstream_error:"The connection dropped. Try again."};
 async function runAgent(q){
   if(!sample||busy) return; busy=true; syncAI(); $("stopAgent").hidden=false;
   if (!q){ $("chat").innerHTML=""; turns=[{role:"user", content:RULES+"\n\nReview the task."}]; }
@@ -821,6 +821,7 @@ async function runAgent(q){
     status.remove(); $("askForm").hidden=false;
   }catch(e){
     out.textContent=e.text??""; status.textContent = e.code==="cancelled" ? "› Stopped." : "› "+(ERR[e.code]||ERR.upstream_error);
+    if (sample===proxySample && e.code!=="cancelled"){ const a=document.createElement("a"); a.href=CLAUDE_VERSION; a.target="_blank"; a.rel="noopener"; a.textContent=" Open the Claude version"; status.appendChild(a); }
     if (q) turns.pop();
   }finally{ busy=false; logEl=null; $("stopAgent").hidden=true; syncAI(); }
 }
@@ -828,12 +829,40 @@ $("runAgent").onclick=()=>runAgent(null);
 $("stopAgent").onclick=()=>ctl&&ctl.abort();
 $("askForm").addEventListener("submit",e=>{ e.preventDefault(); const q=$("askInput").value.trim(); if(!q) return; $("askInput").value=""; runAgent(q); });
 
+// ---------- advisor proxy (used outside Claude) ----------
+// The tool loop runs here in the browser; the proxy only relays each model turn to the Claude API.
+const PROXY_URL = "";
+const CLAUDE_VERSION = "https://claude.ai/artifact/DAsi4ZKYhf123U7qioeDCE";
+async function proxySample(input, opts={}){
+  const msgs = input.map((m,i)=>({role:m.role, content: i===0 && typeof m.content==="string" && m.content.startsWith(RULES) ? (m.content.slice(RULES.length).trim() || "Review the task.") : m.content}));
+  for (let step=0; step<8; step++){
+    let r, j;
+    try { r = await fetch(PROXY_URL, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({messages:msgs}), signal:opts.signal}); }
+    catch(e){ throw {code: e && e.name==="AbortError" ? "cancelled" : "upstream_error"}; }
+    try { j = await r.json(); } catch { j = {}; }
+    if (!r.ok || !Array.isArray(j.content)) throw {code: j.code || "upstream_error"};
+    msgs.push({role:"assistant", content:j.content});
+    const text = j.content.filter(b=>b.type==="text").map(b=>b.text).join("");
+    const uses = j.content.filter(b=>b.type==="tool_use");
+    if (j.stop_reason!=="tool_use" || !uses.length){ opts.onText && opts.onText({text}); return {text, truncated: j.stop_reason==="max_tokens"}; }
+    if (text && opts.onText) opts.onText({text});
+    msgs.push({role:"user", content: uses.map(u=>{ const t=TOOLS.find(x=>x.name===u.name); let out; try { out = t ? t.execute(u.input||{}) : {error:"Unknown tool"}; } catch(e){ out = {error:String(e)}; } return {type:"tool_result", tool_use_id:u.id, content:JSON.stringify(out)}; })});
+  }
+  throw {code:"upstream_error"};
+}
+function claudeLink(){ return ` <a href="${CLAUDE_VERSION}" target="_blank" rel="noopener">Open the Claude version</a>.`; }
+
 // ---------- boot ----------
 state.desc = EXAMPLES[0].text; renderExamples(); syncInputs(); readDescription(false);
 $("runAgent").disabled=true;
 (async()=>{
   try{ sample = window.claude ? await window.claude.use("sample") : null; }catch{ sample=null; }
-  if(!sample){ $("aiBtns").hidden=true; $("aiNote").textContent="The written review runs on Claude and appears when this page is opened inside Claude. The scoring, savings estimate and design sketch above work for everyone."; return; }
+  if(!sample && PROXY_URL){
+    sample = proxySample; canTools = true; syncAI();
+    $("aiNote").innerHTML = "The advisor is Claude (Sonnet 5.5) working as an agent. It rereads your description, corrects the intake sheet with its tools, reruns the assessment, then writes a build plan. A few free reviews per visitor per day." + claudeLink();
+    return;
+  }
+  if(!sample){ $("aiBtns").hidden=true; $("aiNote").innerHTML="The written review runs on Claude." + claudeLink() + " The scoring, savings estimate and design sketch above work for everyone."; return; }
   try{ canTools = !!(await sample.limits()).tools; }catch{ canTools=false; }
   syncAI();
 })();
