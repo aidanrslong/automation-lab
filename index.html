@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation Lab · Aidan Long</title>
+<meta name="description" content="Small AI agent demos for intelligent automation: UiPath, Automation Anywhere and Alteryx. Built by Aidan Long.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,600;75..125,800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --sheet:#fff; --line:#d6dce3; --ink:#17222e; --muted:#5b6876;
+  --accent:#d9591f; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141a; --sheet:#161d25; --line:#2a3542; --ink:#e4eaf0; --muted:#93a1b0;
+  --accent:#f0814a; --accent-soft:#3a2216; --blue:#7fb0de; --blue-soft:#1b2a3a; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+.wrap{max-width:1100px;margin:0 auto;padding:36px 18px 60px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px;padding-bottom:18px;border-bottom:2px solid var(--ink);margin-bottom:28px}
+h1{font:800 clamp(38px,7vw,64px)/.95 var(--f-display);font-stretch:85%;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--muted);max-width:60ch;margin:12px 0 0;font-size:17px}
+.byline{font:600 12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.byline b{color:var(--ink)}
+.label{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none;position:relative}
+a.card:hover{border-color:var(--ink)}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card.live{border:2px solid var(--accent)}
+.card h2{font:800 22px/1.1 var(--f-display);font-stretch:88%;text-transform:uppercase;margin:0}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .stack{font:500 12.5px var(--f-mono);color:var(--blue)}
+.status{align-self:flex-start;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:3px}
+.status.on{background:var(--accent);color:#fff}
+.status.soon{background:var(--blue-soft);color:var(--blue)}
+.go{margin-top:auto;font:600 14px var(--f-body);color:var(--accent)}
+.how{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px}
+.how h2{font:800 24px var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0 0 8px}
+.how p{color:var(--muted);max-width:80ch;margin:0 0 8px}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+footer p{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:90ch}
+footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="label">UiPath · Automation Anywhere · Alteryx</span>
+      <h1>Automation <em>Lab</em></h1>
+      <p class="lede">Small AI agent demos for the questions automation teams answer every week: should we automate this, how should we build it, and what's it worth. Each one runs in your browser.</p>
+    </div>
+    <div class="byline">Built by <b>Aidan Long</b><br>Intelligent automation developer</div>
+  </header>
+
+  <div class="grid">
+    <a class="card live" href="should-we-bot/">
+      <span class="status on">Live</span>
+      <h2>Should We Bot?</h2>
+      <p>Describe a tedious task. It scores whether it's worth automating, picks the platform that fits best, estimates hours and dollars saved, and sketches the design.</p>
+      <span class="stack">Automation potential · ease · platform fit · ROI</span>
+      <span class="go">Open the advisor →</span>
+    </a>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
+      <h2>Prior Auth Intake Agent</h2>
+      <p>Pulls fields from a sample prior authorization form, sends low-confidence values to a person to check, then runs payer-rule checks and routes the case. Sample data only.</p>
+      <span class="stack">Document AI · human-in-the-loop · agentic routing</span>
+    </div>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
+      <h2>PDD Drafter</h2>
+      <p>Interviews a process owner step by step (trigger, systems, exceptions, volumes) and writes a Process Design Document with a flow diagram.</p>
+      <span class="stack">Discovery · documentation · process mapping</span>
+    </div>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
+      <h2>Agent or Bot? Blueprint</h2>
+      <p>Splits a workflow into fixed rules, AI agent steps and human sign-offs, then lays out tools, guardrails and escalation points on each platform.</p>
+      <span class="stack">Agentic design · guardrails · escalation</span>
+    </div>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
+      <h2>Business Case Builder</h2>
+      <p>Turns volume, handle time, labor cost and build cost into ROI, payback and hours freed, on a one-page summary leaders can read.</p>
+      <span class="stack">ROI · payback · capacity</span>
+    </div>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
+      <h2>Selector Doctor</h2>
+      <p>Paste a fragile UiPath selector or Automation Anywhere object property. It flags the dynamic attributes and suggests a sturdier version with a fallback.</p>
+      <span class="stack">UI automation · resilience · maintenance</span>
+    </div>
+  </div>
+
+  <section class="how">
+    <h2>How these work</h2>
+    <p>Each demo is a single page with its logic in the browser: nothing you type is sent anywhere or saved. Scores and estimates come from published vendor guidance plus each tool's own stated assumptions, which every page lists.</p>
+  </section>
+
+  <footer>
+    <p><b>Independent projects.</b> Not affiliated with or endorsed by UiPath, Automation Anywhere or Alteryx. Product names belong to their owners and are used only to describe what each tool models.</p>
+    <p><b>Don't paste confidential company data.</b> Keep descriptions generic, like the built-in examples.</p>
+  </footer>
+</div>
+</body>
+</html>

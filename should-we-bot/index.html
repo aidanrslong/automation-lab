@@ -1,0 +1,842 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Should We Bot? Platform Picker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,600;75..125,800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: an industrial-engineering "time study" sheet. Intake on the left, the assessment read-out on the right; stacks on phones. */
+:root{
+  --bg:#f3f5f7; --sheet:#ffffff; --line:#d6dce3; --rule:#e7ebef; --ink:#17222e; --muted:#5b6876;
+  --accent:#d9591f; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5;
+  --good:#1c7a4c; --good-soft:#ddf0e5; --warn:#966208; --warn-soft:#f6ebd2; --bad:#b0362c; --bad-soft:#f6dfdc;
+  --f-display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --sheet:#161d25; --line:#2a3542; --rule:#212a35; --ink:#e4eaf0; --muted:#93a1b0;
+  --accent:#f0814a; --accent-soft:#3a2216; --blue:#7fb0de; --blue-soft:#1b2a3a;
+  --good:#5ccb8e; --good-soft:#16301f; --warn:#e4b354; --warn-soft:#352a12; --bad:#ef8077; --bad-soft:#3b1d1a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --sheet:#161d25; --line:#2a3542; --rule:#212a35; --ink:#e4eaf0; --muted:#93a1b0;
+  --accent:#f0814a; --accent-soft:#3a2216; --blue:#7fb0de; --blue-soft:#1b2a3a;
+  --good:#5ccb8e; --good-soft:#16301f; --warn:#e4b354; --warn-soft:#352a12; --bad:#ef8077; --bad-soft:#3b1d1a;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding-block:30px 60px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px;margin-bottom:24px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+h1{font-family:var(--f-display);font-stretch:85%;font-weight:800;font-size:clamp(36px,6vw,58px);line-height:.95;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--muted);max-width:58ch;margin:10px 0 0;font-size:17px}
+.byline{font-family:var(--f-mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.byline b{color:var(--ink)}
+.label{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sheet-h h2{font-family:var(--f-display);font-stretch:90%;font-weight:800;font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.01em}
+textarea{width:100%;min-height:118px;resize:vertical;font:16px/1.5 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.examples{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:5px 11px;border-radius:4px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.picked{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font:500 12.5px var(--f-mono);background:var(--blue-soft);color:var(--blue);padding:3px 8px;border-radius:3px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+@media (max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.wide{grid-column:1/-1}
+.ctext{font:500 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+.help b{color:var(--accent)}
+[hidden]{display:none!important}
+.field input,.field select{font:500 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+.field .help{font-size:13px;color:var(--muted)}
+.field.flash input,.field.flash select{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* read-out */
+.score-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+@media (max-width:560px){.score-row{grid-template-columns:minmax(0,1fr)}}
+.gauge{position:relative;width:132px;height:132px}
+.gauge svg{display:block}
+.gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .num b{font:800 44px/1 var(--f-display);font-stretch:85%;font-variant-numeric:tabular-nums}
+.gauge .num span{font:500 11px var(--f-mono);color:var(--muted)}
+.quad{width:250px;max-width:100%}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.twin div{border-left:3px solid var(--blue);padding:2px 0 2px 10px;min-width:0}
+.twin b{display:block;font:600 26px var(--f-mono);font-variant-numeric:tabular-nums}
+.twin small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.feas{align-self:flex-start;font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:3px}
+.edition{display:inline-block;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent);padding:3px 8px;border-radius:3px;margin-bottom:10px}
+.quad{width:250px;max-width:100%}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.twin div{border-left:3px solid var(--blue);padding:2px 0 2px 10px;min-width:0}
+.twin b{display:block;font:600 26px var(--f-mono);font-variant-numeric:tabular-nums}
+.twin small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.platform{border:2px solid var(--accent);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--accent-soft)}
+.pbest{font:800 28px var(--f-display);font-stretch:88%;text-transform:uppercase;margin:0;letter-spacing:.01em}
+.pbars{display:flex;flex-direction:column;gap:6px}
+#out{display:flex;flex-direction:column;gap:18px}
+.pbar{display:grid;grid-template-columns:175px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+@media (max-width:460px){.pbar{grid-template-columns:130px minmax(0,1fr) 30px}}
+.pbar .track{height:9px;background:var(--sheet);border-radius:4px;overflow:hidden}
+.pbar .track i{display:block;height:100%;background:var(--muted);border-radius:4px;transition:width .35s ease}
+.pbar.on{font-weight:600}.pbar.on .track i{background:var(--accent)}
+.pbar .n{font:600 13px var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.pwhy{margin:0;padding-left:18px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.pnot{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.pnot b{color:var(--ink)}
+.pnote{margin:0;font-size:14px}
+.node .box.other{border:1px dashed var(--ink);background:var(--sheet)}
+.grade{display:inline-block;font:800 15px var(--f-display);font-stretch:90%;text-transform:uppercase;letter-spacing:.03em;padding:4px 10px;border-radius:4px}
+.t-good{background:var(--good-soft);color:var(--good)}.t-warn{background:var(--warn-soft);color:var(--warn)}.t-bad{background:var(--bad-soft);color:var(--bad)}
+.verdict-text{margin:8px 0 0;font-size:16px}
+.factors{display:flex;flex-direction:column;gap:7px}
+.factor{grid-template-columns:170px minmax(0,1fr) 36px!important}
+@media (max-width:460px){.factor{grid-template-columns:120px minmax(0,1fr) 32px!important}}
+.factor{display:grid;grid-template-columns:150px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:14px}
+@media (max-width:460px){.factor{grid-template-columns:110px minmax(0,1fr) 32px}}
+.factor .track{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}
+.factor .track i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .35s ease}
+.factor .track i.low{background:var(--accent)}
+.factor .n{font:600 13px var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.factor .w{font:500 11px var(--f-mono);color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+@media (max-width:520px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.numbers div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;min-width:0}
+.numbers b{display:block;font:600 22px var(--f-mono);font-variant-numeric:tabular-nums;margin-top:2px}
+.numbers small{font-size:12.5px;color:var(--muted)}
+.approach{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.approach h3{font:800 22px var(--f-display);font-stretch:90%;margin:0;text-transform:uppercase}
+.approach p{margin:0;font-size:15px}
+.approach .stack{font:500 13px var(--f-mono);color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:8px 4px;align-items:stretch}
+.node{display:flex;align-items:center;gap:4px}
+.node .box{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:8px 10px;min-width:0;max-width:200px}
+.node .box.human{border-color:var(--accent);background:var(--accent-soft)}
+.node .box.ai{border-color:var(--blue);background:var(--blue-soft)}
+.node .box b{display:block;font-size:14px;line-height:1.25}
+.node .box span{display:block;font:500 11px var(--f-mono);color:var(--muted);margin-top:3px}
+.node .arrow{color:var(--muted);font:600 14px var(--f-mono)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+ul.risks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ul.risks li{font-size:15px;padding-left:18px;position:relative}
+ul.risks li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}
+.advisor{border-top:2px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+.btn{font:600 15px var(--f-body);background:var(--accent);color:#fff;border:0;border-radius:5px;padding:10px 16px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.log{display:flex;flex-direction:column;gap:6px}
+.log div{font:500 12.5px var(--f-mono);color:var(--blue)}
+.ai-out{white-space:pre-wrap;font-size:15.5px;line-height:1.6;margin:0}
+.msg-q{align-self:flex-end;background:var(--rule);padding:7px 12px;border-radius:10px 10px 2px 10px;max-width:85%;font-size:15px}
+.chat{display:flex;flex-direction:column;gap:12px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;font:16px var(--f-body);padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin:0}
+.how{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+.how h3{font:800 16px var(--f-display);font-stretch:90%;text-transform:uppercase;margin:0 0 6px}
+.how p{margin:0;color:var(--muted);font-size:15px;max-width:60ch}
+.how code{font:500 13px var(--f-mono);color:var(--ink)}
+.how-h{grid-column:1/-1;font:800 26px var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0;border-top:2px solid var(--ink);padding-top:14px}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.foot p{margin:0;font-size:13.5px;color:var(--muted);max-width:90ch}
+.foot b{color:var(--ink)}
+.assume{font-size:13.5px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="edition">UiPath · Automation Anywhere · Alteryx</span>
+      <h1>Should we <em>bot?</em></h1>
+      <p class="lede">Describe a tedious task from your job. The advisor scores whether it's worth automating, picks the platform that fits best, estimates the hours and dollars saved, and sketches the design in that platform's terms.</p>
+    </div>
+    <div class="byline"><a href="../" style="color:inherit">← Automation Lab</a><br>AI agent demo<br>Built by <b>Aidan Long</b></div>
+  </header>
+
+  <div class="grid">
+    <section class="sheet" aria-label="The task">
+      <div class="sheet-h"><h2>1 · The task</h2><span class="label">Time study</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="label" for="desc">Describe it in your own words</label>
+        <textarea id="desc"></textarea>
+        <div class="examples" id="examples" aria-label="Example tasks"></div>
+        <div class="picked" id="picked"></div>
+      </div>
+      <div class="sheet-h"><h2>2 · Intake sheet</h2><span class="label">Adjust anything that's off</span></div>
+      <div class="fields">
+        <label class="field"><span class="label">How often</span><select id="freq"></select></label>
+        <label class="field"><span class="label">Minutes per run</span><input id="minutes" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label class="field"><span class="label">People who each do it</span><input id="people" type="number" min="1" step="1" inputmode="numeric"><span class="help">If a team splits one queue, enter 1.</span></label>
+        <label class="field"><span class="label">Steps (clicks, copies, checks)</span><input id="steps" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label class="field wide"><span class="label">Apps and files involved</span><input id="systems" placeholder="Outlook, PDF, Excel, QuickBooks"><span class="help">Comma separated. Put the system the data ends up in last.</span></label>
+        <label class="field"><span class="label">What the inputs look like</span><select id="input">
+          <option value="structured">Spreadsheets, forms, database rows</option>
+          <option value="semi">PDFs, emails, invoices (same few layouts)</option>
+          <option value="unstructured">Free text, contracts, many layouts</option>
+          <option value="scanned">Scanned paper or photos</option>
+          <option value="email">Email bodies (requests, questions)</option>
+          <option value="chat">Chat messages or support tickets</option>
+          <option value="web">Data on websites or portals</option>
+          <option value="apidata">API or system data (JSON, XML)</option>
+          <option value="mixed">A mix of tables and documents</option>
+          <option value="handwritten">Handwritten forms or notes</option>
+          <option value="voice">Calls, voicemails or recordings</option>
+          <option value="custom">Something else (describe it)</option></select></label>
+        <div class="field wide" id="inputWrap" hidden>
+          <label class="label" for="inputText">Describe the inputs in your own words</label>
+          <input id="inputText" class="ctext" autocomplete="off" placeholder="e.g. Faxed referrals plus a CSV export from the portal">
+          <span class="help" id="inputHint">The assessment updates as you type.</span>
+        </div>
+        <label class="field"><span class="label">Decisions involved</span><select id="rules">
+          <option value="rules">Pure rules, no judgment</option>
+          <option value="mostly">Mostly rules, some judgment</option>
+          <option value="judgment">Judgment calls most of the time</option></select></label>
+        <label class="field"><span class="label">Runs needing a human</span><select id="exceptions">
+          <option value="3">Under 5%</option><option value="12">5 to 20%</option><option value="30">20 to 40%</option><option value="50">Over 40%</option></select></label>
+        <label class="field"><span class="label">How often the process changes</span><select id="stability">
+          <option value="rarely">Rarely</option><option value="sometimes">A few times a year</option><option value="often">Monthly or more</option></select></label>
+        <label class="field"><span class="label">Can software reach the systems?</span><select id="access">
+          <option value="api">Yes, they have APIs or connectors</option>
+          <option value="ui">Only through the screen</option>
+          <option value="remote">Only through Citrix or remote desktop</option>
+          <option value="manual">Paper, phone calls or in person</option></select></label>
+        <label class="field"><span class="label">What the work mostly is</span><select id="work">
+          <option value="data">Combining, cleaning or reporting on data</option>
+          <option value="move">Moving data between apps</option>
+          <option value="docs">Reading documents</option>
+          <option value="decide">Deciding on requests</option>
+          <option value="recon">Reconciling or matching records</option>
+          <option value="report">Building recurring reports</option>
+          <option value="entry">Keying data into an app</option>
+          <option value="accounts">Setting up accounts or access</option>
+          <option value="files">Moving, renaming or filing documents</option>
+          <option value="monitor">Checking a site or system and alerting</option>
+          <option value="reply">Answering or routing emails and tickets</option>
+          <option value="approvals">Approvals and sign-offs</option>
+          <option value="custom">Something else (describe it)</option></select></label>
+        <div class="field wide" id="workWrap" hidden>
+          <label class="label" for="workText">Describe the work in your own words</label>
+          <input id="workText" class="ctext" autocomplete="off" placeholder="e.g. Updating price lists across three supplier portals">
+          <span class="help" id="workHint">The assessment updates as you type.</span>
+        </div>
+        <label class="field"><span class="label">Platforms you already have</span><select id="owned">
+          <option value="none">None yet</option><option value="uipath">UiPath</option><option value="aa">Automation Anywhere</option><option value="alteryx">Alteryx</option>
+          <option value="uipath+alteryx">UiPath + Alteryx</option><option value="aa+alteryx">Automation Anywhere + Alteryx</option><option value="uipath+aa">UiPath + Automation Anywhere</option></select></label>
+        <label class="field"><span class="label">Where it has to run</span><select id="hosting">
+          <option value="cloud">Cloud is fine</option><option value="onprem">Must stay on-premises</option></select></label>
+        <label class="field"><span class="label">Extra time fixing errors and reviewing · %</span><input id="rework" type="number" min="0" max="200" step="5" inputmode="numeric"></label>
+        <label class="field"><span class="label">Loaded cost per hour · $</span><input id="rate" type="number" min="0" step="1" inputmode="numeric"></label>
+      </div>
+    </section>
+
+    <section class="sheet" aria-live="polite" aria-label="Assessment">
+      <div class="sheet-h"><h2>3 · Assessment</h2><span class="label" id="annualLbl"></span></div>
+      <div id="out"></div>
+      <div class="advisor">
+        <div class="sheet-h" style="border:0;padding:0"><h2>4 · Ask the advisor</h2><span class="label">Claude agent</span></div>
+        <div class="chat" id="chat"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="aiBtns">
+          <button class="btn" id="runAgent" type="button">Review my task</button>
+          <button class="btn ghost" id="stopAgent" type="button" hidden>Stop</button>
+        </div>
+        <form class="ask" id="askForm" hidden><input id="askInput" autocomplete="off" placeholder="Follow up, e.g. what would version 1 look like in two weeks?"><button class="btn" type="submit">Ask</button></form>
+        <p class="note" id="aiNote">The advisor is Claude working as an agent. It rereads your description, corrects the intake sheet with its tools, reruns the assessment, then writes a build plan.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="how">
+    <h2 class="how-h">How the agent works</h2>
+    <div><h3>Reads the description</h3><p>A parser pulls frequency, time per run, headcount, apps, input type, the kind of work and the platforms you already have out of plain English, and fills the intake sheet. You can correct any field.</p></div>
+    <div><h3>Scores it, then picks a platform</h3><p>It checks feasibility and scores automation potential and ease of implementation. Then it scores how well UiPath, Automation Anywhere and Alteryx each fit the task: screens, documents, judgment calls, pure data work, hosting and what you already own. The design uses the winner's own components.</p></div>
+    <div><h3>Claude with tools</h3><p>The advisor gets <code>read_intake</code>, <code>update_intake</code> and <code>get_assessment</code>. It fixes what the parser missed, sees the new numbers and platform scores, and writes a build plan, saying so if it would pick a different platform.</p></div>
+    <p class="assume" style="grid-column:1/-1">The potential and ease model follows the factors UiPath publishes for Automation Hub, used here as a vendor-neutral yardstick. Platform fit scores, weights, build effort and upkeep (20% of build a year, 25% for screen automation) are this tool's own estimates, based on each vendor's documentation: Alteryx for data blending and reporting with no screen automation; UiPath and Automation Anywhere for screens, documents, agents and human review. UiPath and Automation Anywhere cover much of the same ground, so when they score within 5 points the page says to pick the one you already have. FTE assumes 230 days × 8 hours.</p>
+  </section>
+  <footer class="foot">
+    <p><b>Independent project.</b> Not affiliated with or endorsed by UiPath, Automation Anywhere or Alteryx. Product names belong to their owners and are used only to describe what this tool models.</p>
+    <p><b>Don't paste confidential company data.</b> This page doesn't save what you type, but keep descriptions generic, like the examples.</p>
+  </footer>
+</div>
+
+<script>
+const FREQ = [["Hourly",2000],["Several times a day",750],["Daily",230],["A few times a week",150],["Weekly",52],["Twice a month",24],["Monthly",12],["Quarterly",4]];
+const EXAMPLES = [
+  {name:"Invoice entry", text:"Every Monday I open vendor emails in Outlook, download the PDF invoices, copy the invoice number, date and amount into our Excel tracker, then key each one into QuickBooks. Takes about 90 minutes and 2 of us do it."},
+  {name:"Weekly sales report", text:"Each week I export last week's numbers from Salesforce to Excel, build pivot tables, paste the charts into a PowerPoint and email it to the managers. About 2 hours every Friday."},
+  {name:"New hire accounts", text:"When HR emails a new hire form I create their accounts in Active Directory, Microsoft 365 and Slack, assign licenses, and reply with logins. Around 30 minutes per hire, maybe 3 times a week."},
+  {name:"Month-end reconciliation", text:"Every month I export the general ledger from our SQL database and the bank statements as CSV files, match the transactions in Excel, flag the differences and build a variance report for the controller. Takes about 6 hours."},
+  {name:"Customer order status", text:"I answer customer emails asking where their order is. I look the order up in our Shopify admin and the carrier website, then write a reply. Probably 15 times a day, 5 minutes each, sometimes I have to decide on a refund."},
+];
+const SYSTEMS = ["Outlook","Gmail","Email","Excel","Google Sheets","CSV","PDF","Word","PowerPoint","QuickBooks","NetSuite","SAP","Oracle","Salesforce","HubSpot","Shopify","Coupa","DocuSign","Workday","ServiceNow","Jira","Slack","Teams","Active Directory","Microsoft 365","SharePoint","Website","Portal","Zendesk","ADP","Carrier website","Database"];
+const state = {desc:"", freq:52, minutes:90, people:2, steps:6, systems:"Outlook, PDF, Excel, QuickBooks", input:"semi", rules:"rules", exceptions:12, stability:"rarely", access:"api", rate:45, rework:10, work:"docs", inputText:"", workText:"", owned:"none", hosting:"cloud", missing:[], example:0};
+const $ = id=>document.getElementById(id);
+
+// ---------- parse the description ----------
+function parseDesc(t){
+  const s = t.toLowerCase(); const out = {}; const found=[];
+  const freqRules = [[/\bhourly|every hour\b/,2000,"hourly"],[/(\d+)\s*(times|x)\s*(a|per)\s*day/,null,"per day"],[/several times a day|throughout the day/,750,"several times a day"],[/\b(daily|every day|each day|every morning|each morning)\b/,230,"daily"],[/(\d+)\s*(times|x)\s*(a|per)\s*week/,null,"per week"],[/\b(weekly|every week|each week|every (monday|tuesday|wednesday|thursday|friday))\b/,52,"weekly"],[/twice a month|every other week|biweekly/,24,"twice a month"],[/\b(monthly|every month|each month|month[- ]end)\b/,12,"monthly"],[/\b(quarterly|every quarter)\b/,4,"quarterly"]];
+  let volume=false;
+  const vol = s.match(/(\d+)\s+(?:[a-z0-9'-]+\s+){0,3}?(?:a|per|each)\s+(day|week|month)\b/);
+  if (vol && !/\d+\s*(times|x)\s*(a|per)/.test(vol[0])){
+    const k=+vol[1], per=vol[2]; out.freq=Math.round(k*(per==="day"?230:per==="week"?52:12)); volume=true;
+    found.push(`${k} per ${per}`);
+  }
+  if (/once a (week|month|quarter|year)/.test(s) && !volume){ const w=s.match(/once a (week|month|quarter|year)/)[1]; out.freq={week:52,month:12,quarter:4,year:1}[w]; found.push("once a "+w); volume=true; }
+  for (const [re,val,lbl] of (volume?[]:freqRules)){ const m=s.match(re); if(!m) continue;
+    let v=val; if(val===null){ const n=+m[1]; v = lbl==="per day" ? n*230 : n*52; }
+    out.freq = Math.round(v); found.push(lbl==="per day"||lbl==="per week" ? `${m[1]} times ${lbl}` : lbl); break; }
+  let m = s.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?)\b/); const mm = s.match(/(\d+)\s*(minutes?|mins?)\b/);
+  if (mm){ out.minutes=+mm[1]; found.push(mm[1]+" min per run"); }
+  else if (m){ out.minutes=Math.round(+m[1]*60); found.push(m[1]+" h per run"); }
+  else if (/half an hour/.test(s)){ out.minutes=30; found.push("30 min per run"); }
+  else if (/an hour\b/.test(s)){ out.minutes=60; found.push("60 min per run"); }
+  const p = s.match(/(\d+)\s*(of us|people|employees|staff|analysts|clerks)/) || s.match(/team of (\d+)/);
+  if (p && volume){ out.people=1; found.push(`${p[1]} people share the volume`); }
+  else if (p){ out.people=+p[1]; found.push(p[1]+" people"); }
+  else if (/\bwe\b|\bour team\b/.test(s) && !/\bi\b/.test(s)) {} else if (/\bi\b/.test(s)) out.people=1;
+  const sys=[]; const seen=new Set();
+  const order = [];
+  for (const name of SYSTEMS){ const re=new RegExp("\\b"+name.toLowerCase().replace(/ /g,"\\s+")+"\\b"); const i=s.search(re); if(i>=0) order.push([i,name]); }
+  if (/\binvoices?\b/.test(s) && !order.some(o=>o[1]==="PDF")) {}
+  order.sort((a,b)=>a[0]-b[0]); for(const [,n] of order){ const k=(n==="Email"&&(seen.has("Outlook")||seen.has("Gmail")))||(n==="Website"&&seen.has("Carrier website"))?null:n; if(k&&!seen.has(k)){seen.add(k);sys.push(k);} }
+  out.systems=sys.join(", "); if (sys.length) found.push(...sys);
+  if (/changes? (often|a lot|constantly|monthly|every month|all the time)|keeps changing/.test(s)) { out.stability="often"; found.push("changes often"); }
+  else if (/changes? (sometimes|occasionally|a few times a year|every quarter)/.test(s)) out.stability="sometimes";
+  else if (/never changes|same every time|hasn.t changed/.test(s)) out.stability="rarely";
+  if (/handwritten|scanned|\bscans?\b|fax|photo/.test(s)) out.input="scanned";
+  else if (/free[- ]?text|contract|lease|letter|chat messages|notes\b/.test(s)) out.input="unstructured";
+  else if (/pdf|invoice|receipt|form\b|attachment|contract/.test(s)) out.input="semi";
+  else if (/excel|spreadsheet|csv|database|export|google sheets/.test(s)) out.input="structured";
+  else if (/email/.test(s)) out.input="email";
+  if (/handwrit/.test(s)) out.input="handwritten";
+  else if (/voicemail|call recordings?|recorded calls|audio files?/.test(s)) out.input="voice";
+  else if (/support tickets?|slack messages|teams messages|chat messages/.test(s) && out.input!=="scanned") out.input="chat";
+  else if (/\bjson\b|\bxml\b|api (data|responses?)/.test(s) && (!out.input||out.input==="structured")) out.input="apidata";
+  if (/decide|judg|approve|whether|refund|review|look right|depends/.test(s)) out.rules = /mostly|usually|most of the time/.test(s) ? "judgment" : "mostly";
+  else if (sys.length) out.rules="rules";
+  if (/citrix|remote desktop|\brdp\b|virtual desktop/.test(s)) out.access="remote";
+  else if (/website|portal|\blog ?in(to)?\b(?!s)|screen|legacy|mainframe|carrier|green ?screen/.test(s)) out.access="ui";
+  else if (/paper|phone call|by phone|in person|\bmail\b|snail mail|post office/.test(s)) out.access="manual";
+  else if (sys.length) out.access="api";
+  const verbs = (s.match(/\b(open|download|copy|paste|key|enter|type|create|assign|build|export|import|email|reply|send|look up|check|update|log|save|print|scan|upload|attach|rename|move|compare)\b/g)||[]);
+  if (verbs.length) out.steps=Math.max(2, Math.min(25, new Set(verbs).size + Math.floor(sys.length/2)));
+  const dataW = /\b(report|reconcil\w*|pivot|merge|join|combine|clean|dedupe|de-dup\w*|aggregate|analy[sz]\w*|forecast|dashboard|variance|summar\w*|match (the )?(transactions|records|rows))/.test(s);
+  if (out.rules && out.rules!=="rules") out.work="decide";
+  else if (dataW) out.work="data";
+  else if (out.input && INPUT_BASE[out.input]!=="structured") out.work="docs";
+  else out.work="move";
+  if (out.work==="data"){ if (/reconcil|match (the )?(transactions|records|rows)/.test(s)) out.work="recon"; else if (/report|dashboard|pivot/.test(s)) out.work="report"; }
+  else if ((out.work==="move"||out.work==="docs") && /\b(create|set up|setup)\b[^.]*\baccounts?\b|onboard|offboard|provision/.test(s)) out.work="accounts";
+  else if (out.work==="move"){ if (/\baccounts?\b|onboard|offboard|provision/.test(s)) out.work="accounts"; else if (/rename|move (the )?files|folders?\b|archive/.test(s)) out.work="files"; else if (/monitor|alert (me|us|the)|check (for|whether|if) /.test(s)) out.work="monitor"; else if (/\b(key|enter|type)\b[^.]*\binto\b/.test(s)) out.work="entry"; }
+  else if (out.work==="decide"){ if (/approv/.test(s)) out.work="approvals"; else if (/\b(reply|replies|respond|answer)/.test(s)) out.work="reply"; }
+  const ownU=/uipath/.test(s), ownA=/automation anywhere|\ba360\b|automation 360/.test(s), ownX=/alteryx/.test(s);
+  const ownKey=[ownU&&"uipath",ownA&&"aa",ownX&&"alteryx"].filter(Boolean).join("+");
+  if (ownKey && OWNED[ownKey]) { out.owned=ownKey; found.push("uses "+ownKey.split("+").map(k=>PNAME[k]).join(" + ")); }
+  if (/on[- ]?prem|on premise|air[- ]?gapped|can.t use (the )?cloud|no cloud/.test(s)) { out.hosting="onprem"; found.push("on-premises"); }
+  out.missing = [!(out.freq) && "how often", !(out.minutes) && "how long it takes"].filter(Boolean);
+  return {out, found};
+}
+function nearestFreq(v){ let best=FREQ[0][1], d=1e9; for(const [,n] of FREQ){ if(Math.abs(Math.log(n/v))<d){d=Math.abs(Math.log(n/v));best=n;} } return best; }
+
+// ---------- assessment: automation potential × ease, then platform fit ----------
+const WORK_DAYS = 230, WORK_HOURS = 8;
+const EASE_W = {processStability:.20, appStability:.20, structuredInput:.20, variability:.15, length:.10, apps:.15};
+const EASE_NAMES = {processStability:"Process stability", appStability:"Application stability", structuredInput:"Structured input", variability:"Low variability", length:"Process length", apps:"Number of applications"};
+const PLATFORMS = ["uipath","aa","alteryx"];
+const PNAME = {uipath:"UiPath", aa:"Automation Anywhere", alteryx:"Alteryx"};
+const OWNED = {none:[], uipath:["uipath"], aa:["aa"], alteryx:["alteryx"], "uipath+alteryx":["uipath","alteryx"], "aa+alteryx":["aa","alteryx"], "uipath+aa":["uipath","aa"]};
+const sysList = st => st.systems.split(",").map(x=>x.trim()).filter(Boolean);
+
+const INPUT_BASE = {structured:"structured", semi:"semi", unstructured:"unstructured", scanned:"scanned", email:"semi", chat:"unstructured", web:"structured", apidata:"structured", mixed:"semi", handwritten:"scanned", voice:"unstructured"};
+const WORK_BASE = {data:"data", move:"move", docs:"docs", decide:"decide", recon:"data", report:"data", entry:"move", accounts:"move", files:"move", monitor:"move", reply:"decide", approvals:"decide"};
+function classifyInput(t){ const s=(t||"").toLowerCase(); if(!s.trim()) return null;
+  if (/handwrit/.test(s)) return "handwritten";
+  if (/voicemail|\bcalls?\b|recording|audio|phone/.test(s)) return "voice";
+  const tab0=/excel|csv|spreadsheet|database|table|sheet|rows|export/.test(s);
+  if (/scan|fax|photo|image|paper/.test(s)) return tab0 ? "mixed" : "scanned";
+  if (/chat|slack|teams|ticket|\bsms\b|text messages?/.test(s)) return "chat";
+  if (/\bjson\b|\bxml\b|\bapi\b|webhook|feed/.test(s)) return "apidata";
+  const doc=/pdf|invoice|receipt|form|attachment|contract|document|letter/.test(s), tab=/excel|csv|spreadsheet|database|table|sheet|rows|export/.test(s);
+  if (doc && tab) return "mixed";
+  if (/website|web ?page|portal|online|site\b/.test(s)) return "web";
+  if (/e-?mail|inbox/.test(s)) return "email";
+  if (/contract|free[- ]?text|letter|notes|unstructured|narrative|many layouts/.test(s)) return "unstructured";
+  if (doc) return "semi";
+  if (tab) return "structured";
+  return null; }
+function classifyWork(t){ const s=(t||"").toLowerCase(); if(!s.trim()) return null;
+  if (/reconcil|match(ing)?\b|tie out/.test(s)) return "recon";
+  if (/report|dashboard|pivot|summar/.test(s)) return "report";
+  if (/approv|sign[- ]?off|authori[sz]/.test(s)) return "approvals";
+  if (/reply|respond|answer|support|route|triage (emails|tickets)/.test(s)) return "reply";
+  if (/account|onboard|offboard|provision|access|permission|license/.test(s)) return "accounts";
+  if (/monitor|watch|alert|check(ing)? (for|the status|prices|availability)/.test(s)) return "monitor";
+  if (/rename|move files|folder|archive|filing|file transfer|sftp|upload/.test(s)) return "files";
+  if (/key(ing)?|data entry|enter|type|update records|updating/.test(s)) return "entry";
+  if (/decide|review|classif|triage|judg/.test(s)) return "decide";
+  if (/read|extract|document/.test(s)) return "docs";
+  if (/clean|combine|merge|join|analy/.test(s)) return "data";
+  if (/copy|move|transfer|sync/.test(s)) return "move";
+  return null; }
+function norm(st){
+  if (st.inputRaw) return st;
+  const ir = st.input==="custom" ? (classifyInput(st.inputText)||"semi") : st.input;
+  const wr = st.work==="custom" ? (classifyWork(st.workText)||"move") : st.work;
+  return {...st, inputRaw:ir, workRaw:wr, input:INPUT_BASE[ir]||"semi", work:WORK_BASE[wr]||"move"};
+}
+function platformFit(st, annualHours){
+  const needUI = st.access==="ui"||st.access==="remote";
+  const docs = st.input!=="structured";
+  const ai = st.rules!=="rules";
+  const dataOnly = st.work==="data" && !needUI && st.input==="structured";
+  const own = OWNED[st.owned]||[];
+  const fit = {}, why = {uipath:[], aa:[], alteryx:[]};
+  const add=(p,v,txt)=>{ fit[p]+=v; if(txt) why[p].push([v,txt]); };
+  // Alteryx: built for blending, cleaning and reporting on data; it does not drive screens
+  fit.alteryx = 45;
+  if (st.work==="data") add("alteryx",30,"Built for combining, cleaning and reporting on data");
+  if (st.input==="structured") add("alteryx",10,"Inputs are already tables and files");
+  if (st.access==="api") add("alteryx",5,"Can reach the systems through connectors or the Download tool");
+  if (st.access==="ui") add("alteryx",-35,"Can't click through application screens");
+  if (st.access==="remote") add("alteryx",-40,"Can't work inside Citrix or remote desktop screens");
+  if (st.input==="semi") add("alteryx",-10,"PDF to Text returns lines of text, not labeled fields");
+  if (st.input==="unstructured") add("alteryx",-15,"No document-understanding step for free text and contracts");
+  if (st.input==="scanned") add("alteryx",-12,"OCR is available, but there's no human validation screen");
+  if (st.rules==="mostly") add("alteryx",-8,"The Prompt tool can apply an LLM row by row, but there's no approval step");
+  if (st.rules==="judgment") add("alteryx",-18,"No built-in way to route judgment calls to a person");
+  if (st.exceptions>=30) add("alteryx",-10,"Exceptions go to a file or table, not a work queue");
+  // UiPath and Automation Anywhere: full RPA + document + agent platforms
+  for (const p of ["uipath","aa"]){
+    fit[p] = 62;
+    if (needUI) add(p,12,p==="uipath"?"UI Automation with Healing Agent for screen work":"Task Bots with the Recorder for screen work");
+    if (st.access==="remote") add(p,p==="uipath"?4:3,p==="uipath"?"Computer vision for Citrix":"AISense for Citrix and remote apps");
+    if (docs) add(p,8,p==="uipath"?"IXP and Document Understanding with Action Center validation":"Document Automation with the Validator");
+    if (ai) add(p,st.rules==="judgment"?12:10,p==="uipath"?"Agent Builder agents with Action Center escalations":"AI Agent Studio agents with human review");
+    if (st.exceptions>=12) add(p,5,p==="uipath"?"Action Center queues for exceptions":"Process Composer human tasks for exceptions");
+    if (dataOnly) add(p,-12,"More platform than a pure data job needs");
+  }
+  if (st.hosting==="onprem"){ add("uipath",5,"Runs on-prem with Automation Suite"); add("aa",-8,"API Tasks and some AI features are cloud only"); }
+  else if (st.access==="api" && !needUI) add("aa",3,"API Tasks run headless in the cloud, no Bot Runner");
+  const IR=st.inputRaw, WR=st.workRaw;
+  if (IR==="email"||IR==="chat"||WR==="reply") add("uipath",3,"IXP Communications Mining reads message text and intent");
+  if (IR==="web" && st.access!=="api") add("alteryx",-10,"The data sits on web pages; the Download tool only helps if there's an API or file");
+  if (IR==="apidata"){ add("alteryx",5,"JSON Parse and XML Parse handle API data"); if (st.hosting!=="onprem") add("aa",3,"API Tasks handle REST data in the cloud"); }
+  if (IR==="handwritten"){ add("alteryx",-8,"Handwriting needs document AI with a validation screen"); add("uipath",3,"Document Understanding with Action Center validation for handwriting"); add("aa",3,"Document Automation with the Validator for handwriting"); }
+  if (WR==="recon") add("alteryx",5,"Join and Fuzzy Match tools fit record matching");
+  if (WR==="report") add("alteryx",5,"Scheduled outputs with the Reporting tools");
+  if (WR==="entry"){ add("uipath",5,"Built for keying data into applications"); add("aa",5,"Built for keying data into applications"); if (st.access!=="api") add("alteryx",-10,"Doesn't key data into application screens"); }
+  if (WR==="accounts"){ add("uipath",4,"Active Directory and Microsoft 365 activities"); add("aa",4,"Active Directory and Microsoft 365 packages"); add("alteryx",-15,"Not built for creating accounts in admin consoles"); }
+  if (WR==="files"){ add("uipath",3,"File activities and file triggers"); add("aa",3,"File and folder actions and triggers"); }
+  if (WR==="monitor"){ add("uipath",3,"Scheduled checks with alerts"); add("aa",3,"Scheduled checks with alerts"); }
+  if (WR==="approvals"){ add("uipath",4,"Action Center apps for approvals"); add("aa",4,"Process Composer human tasks for approvals"); add("alteryx",-8,"No approval step"); }
+  for (const p of own) add(p,15,"You already own it, so no new license or skills to buy");
+  if (own.length) for (const p of PLATFORMS) if (!own.includes(p)){
+    add(p,-10,"Would mean buying and learning a new platform");
+    if (annualHours*(1+st.rework/100) < 300) add(p,-10,"Savings are too small to justify a new license");
+  }
+  for (const p of PLATFORMS) fit[p]=Math.max(5,Math.min(98,Math.round(fit[p])));
+  const ranked = PLATFORMS.slice().sort((a,b)=>fit[b]-fit[a]);
+  let best = ranked[0];
+  const close = fit[ranked[0]]-fit[ranked[1]] <= 5;
+  // Pairing: data work that also needs screens or judgment
+  const rpaBest = fit.uipath>=fit.aa ? "uipath" : "aa";
+  const pair = st.work==="data" && fit.alteryx>=45 && (needUI || ai || docs) && best!=="alteryx" ? {data:"alteryx", rpa:rpaBest} :
+               best==="alteryx" && (needUI || st.rules==="judgment") ? {data:"alteryx", rpa:rpaBest} : null;
+  for (const p of PLATFORMS) why[p].sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));
+  return {fit, why, ranked, best, close, pair};
+}
+
+function assess(st){
+  st = norm(st);
+  const IR = st.inputRaw;
+  const sys = sysList(st);
+  const annualHours = st.freq*st.minutes*st.people/60;
+  const totalAsIs = annualHours*(1+st.rework/100);
+  const fte = totalAsIs/(WORK_DAYS*WORK_HOURS);
+  const feasible = st.access!=="manual" && !(st.stability==="often" && (st.access==="ui"||st.access==="remote"));
+  const ded = [];
+  const dIn = {structured:0, semi:8, unstructured:22, scanned:15, email:8, chat:22, web:0, apidata:0, mixed:10, handwritten:25, voice:30}[IR]; if (dIn) ded.push([{handwritten:"Handwritten input", voice:"Spoken input needs transcribing", mixed:"Part of the input needs extraction"}[IR]||"Input isn't fully structured", dIn]);
+  const dVar = {rules:0, mostly:12, judgment:30}[st.rules]; if (dVar) ded.push(["Judgment calls", dVar]);
+  const dExc = {3:0, 12:5, 30:15, 50:30}[st.exceptions]; if (dExc) ded.push(["Exceptions needing a person", dExc]);
+  const dDig = st.access==="manual" ? 40 : 0; if (dDig) ded.push(["Not digitized (paper, phone)", dDig]);
+  const potential = Math.max(5, Math.min(98, 98 - ded.reduce((a,[,v])=>a+v,0)));
+  const n = sys.length || 1;
+  const f = {
+    processStability: {rarely:100, sometimes:60, often:20}[st.stability],
+    appStability: {api:100, ui:60, remote:40, manual:10}[st.access],
+    structuredInput: {structured:100, semi:65, unstructured:35, scanned:40, email:65, chat:35, web:85, apidata:100, mixed:70, handwritten:25, voice:20}[IR],
+    variability: Math.round(({rules:100, mostly:60, judgment:25}[st.rules] + {3:100,12:75,30:45,50:20}[st.exceptions])/2),
+    length: st.steps<=5?100:st.steps<=10?75:st.steps<=20?50:25,
+    apps: n<=1?100:n===2?85:n===3?70:n===4?55:40,
+  };
+  let ease = Object.keys(EASE_W).reduce((a,k)=>a+EASE_W[k]*f[k],0);
+  const mult = [];
+  if (IR==="scanned"){ ease*=0.85; mult.push("OCR ×0.85"); }
+  if (IR==="handwritten"){ ease*=0.8; mult.push("handwriting ×0.80"); }
+  if (IR==="voice"){ ease*=0.85; mult.push("transcription ×0.85"); }
+  if (st.access==="remote"){ ease*=0.8; mult.push("thin client ×0.80"); }
+  ease = Math.round(ease);
+  const band = ease>=65?"Easy":ease>=35?"Medium":"Difficult";
+  const pf = platformFit(st, annualHours);
+  const platform = pf.best;
+  let cat;
+  if (!feasible || potential<35) cat="standardize";
+  else if (platform==="alteryx") cat="data";
+  else if (st.rules!=="rules") cat = n>=3 ? "orchestrate" : "agent";
+  else if (st.input!=="structured") cat="docs";
+  else if (st.access==="api") cat="api";
+  else cat="ui";
+  const saved = cat==="standardize" ? 0 : totalAsIs*potential/100;
+  const base = {data:16, api:24, ui:40, docs:56, agent:64, orchestrate:88, standardize:0}[cat];
+  const extra = platform==="alteryx" ? ((st.input!=="structured"?16:0)+(st.rules!=="rules"?12:0)) : 0;
+  const build = cat==="standardize" ? 0 : Math.round((base + (extra||0) + ({voice:20, handwritten:8}[IR]||0) + 10*n + 3*st.steps) * (1 + (100-ease)/100));
+  const upkeep = Math.round(build * ((st.access==="ui"||st.access==="remote") ? 0.25 : 0.2));
+  const netHrs = saved - upkeep;
+  const value = netHrs*st.rate;
+  const payback = netHrs>0 ? build/(netHrs/12) : Infinity;
+  let grade, tone;
+  if (st.missing && st.missing.length){ grade="Need more detail"; tone="warn"; }
+  else if (!feasible){ grade="Not feasible yet"; tone="bad"; }
+  else if (annualHours<25){ grade="Too small to bother"; tone="warn"; }
+  else if (potential>=60 && ease>=65){ grade="Quick win"; tone="good"; }
+  else if (potential>=60){ grade="Big bet"; tone="warn"; }
+  else if (ease>=65){ grade="Partial win"; tone="warn"; }
+  else { grade="Deprioritize"; tone="bad"; }
+  if (tone==="good" && payback>24){ grade="Quick win, slow payback"; tone="warn"; }
+  return {feasible, potential, ded, ease, band, f, mult, annualHours, totalAsIs, fte, saved, build, upkeep, value, payback, cat, platform, pf, grade, tone, sys, st};
+}
+
+const APPROACH = {
+  uipath:{
+    api:{t:"API workflow",d:"Clean data and systems with connectors. Wire them together directly; nothing clicks through a screen.",stack:"Integration Service connectors + API workflows"},
+    ui:{t:"RPA robot",d:"Clear rules, but the apps only offer a screen. An unattended robot works through the UI the way a person does.",stack:"Studio + Orchestrator (unattended) · Healing Agent"},
+    docs:{t:"Document automation",d:"The rules are clear; the hard part is reading the documents. Extract with IXP, validate low-confidence fields in Action Center, and let a robot finish. No agent needed.",stack:"IXP (Document Understanding) + Action Center + Studio robot"},
+    agent:{t:"Robot + one focused agent",d:"Robots handle the rules. One narrowly scoped agent makes the judgment call and escalates when unsure.",stack:"Agent Builder + Action Center escalations + robots"},
+    orchestrate:{t:"Agentic orchestration",d:"Judgment calls across several systems and people. Model the process end to end and route work between robots, an agent and people.",stack:"Maestro (BPMN) + Agent Builder + robots + Action Center"},
+  },
+  aa:{
+    api:{t:"API Task",d:"Clean data and systems with APIs. An API Task runs in Automation Anywhere's cloud with no Bot Runner machine.",stack:"API Task (cloud only) with Salesforce, ServiceNow, Workday or REST packages"},
+    ui:{t:"Unattended Task Bot",d:"Clear rules, but the apps only offer a screen. A Task Bot on an unattended Bot Runner works through the UI.",stack:"Task Bot + Recorder · Workload Management queue · Generative Recorder fallback"},
+    docs:{t:"Document Automation",d:"The rules are clear; the hard part is reading the documents. Extract with Document Automation, fix uncertain fields in the Validator, and let a bot finish. No agent needed.",stack:"Document Automation (Gen AI extraction for unstructured docs) + Validator + Task Bot"},
+    agent:{t:"Bots + one focused AI Agent",d:"Bots handle the rules. One AI Agent with a single job makes the judgment call, with a person reviewing until it earns trust.",stack:"AI Agent Studio + Process Composer human task + Task Bots"},
+    orchestrate:{t:"Process Composer orchestration",d:"Judgment calls across several systems and people. A supervisor agent hands work to specialist agents, bots and human tasks.",stack:"Process Composer + AI Agent Studio + Task Bots and API Tasks"},
+  },
+  alteryx:{
+    data:{t:"Alteryx workflow",d:"This is data work: pull, clean, join and summarize, then publish the output. Build it once in Designer and schedule it, no bot needed.",stack:"Designer (Input Data, Join, Data Cleansing, Formula, Summarize, Output Data) + Alteryx Server scheduler"},
+  },
+};
+const STANDARDIZE = {t:"Standardize first",d:"Automating now would lock in a messy or unstable process. Get inputs into one digital format and write down the rules, then assess again.",stack:"Digital intake form · written decision rules · one process owner"};
+function approachFor(a){
+  if (a.cat==="standardize") return STANDARDIZE;
+  const ap = a.platform==="alteryx" ? {...APPROACH.alteryx.data} : APPROACH[a.platform][a.cat];
+  if (a.platform==="alteryx" && a.pf.pair) ap.d += ` The screen or judgment steps go to a ${PNAME[a.pf.pair.rpa]} bot.`;
+  return ap;
+}
+const VOC = {
+  uipath:{email:"Integration Service trigger", sched:"Orchestrator time trigger", queue:"Orchestrator queue trigger", pullApi:"connectors", pullUi:"UI Automation",
+    ex:{semi:["Extract the fields","IXP · Document Understanding"],unstructured:["Extract the fields","IXP · Generative Extraction"],scanned:["OCR and extract","IXP · Document Understanding + OCR"]},
+    msg:["Understand the message","IXP · Communications Mining"], val:["Validate low-confidence fields","Action Center"], agent:"Agent Builder agent, one job", esc:["Escalate when unsure","Action Center app · fixed assignee"],
+    inApi:"Integration Service connector", inUi:"UI Automation · Healing Agent", inRemote:"UI Automation over Citrix · Healing Agent", send:"Office 365 / Gmail connector", exc:"Action Center", log:"Orchestrator logs · Insights", logO:"Maestro instance tracking"},
+  aa:{email:"Email trigger", sched:"Control Room schedule", queue:"Workload Management queue", pullApi:"API Task packages", pullUi:"Recorder",
+    ex:{semi:["Extract the fields","Document Automation"],unstructured:["Extract the fields","Document Automation · Gen AI extraction"],scanned:["OCR and extract","Document Automation (OCR)"]},
+    msg:["Classify the message","AI Skill in AI Agent Studio"], val:["Fix uncertain fields","Validator"], agent:"AI Agent, one job, ≤10 tools", esc:["Human review","Process Composer human task"],
+    inApi:"API Task", inUi:"Task Bot · Recorder + Generative Recorder", inRemote:"Task Bot · AISense Recorder (Citrix)", send:"Email package", exc:"human task", log:"Control Room audit log · Bot Insight", logO:"Process Composer request history"},
+};
+function flowNodes(a, st){
+  st = norm(st); const IR=st.inputRaw, WR=st.workRaw;
+  if (a.cat==="standardize") return [
+    {b:"One digital intake", s:"form instead of paper or chat"},{b:"Written rules", s:"what to do in each case"},{b:"Same fields every time", s:"one template"},{b:"Assess again", s:"then automate"}];
+  let sys=a.sys.slice(), notify=null;
+  if (sys.length>=3 && /^(teams|slack)$/i.test(sys[sys.length-1])) notify=sys.pop();
+  let target = sys.length>1 ? sys[sys.length-1] : (sys[0]||"the target system"); const sources = sys.length>1 ? sys.slice(0,-1) : sys;
+  if (/^(website|portal)$/i.test(target)) target="the "+target.toLowerCase();
+  const emailTrig = /\b(emails? (arrive|arrives|come|comes|asking|from|with)|open\b[^.]*\bemails?|(customer|vendor|client|hr|supplier) emails?|(come|comes|arrive|arrives) in (by|via|through) email|attachments? in (outlook|gmail|email)|inbox)/i.test(st.desc);
+  const emailIn = /email|inbox/i.test(st.desc) && !/pdf|invoice|form\b|receipt|attachment/i.test(st.desc);
+  const freqLbl = (FREQ.find(f=>f[1]===st.freq)||["on a schedule"])[0].toLowerCase();
+  const custom = !FREQ.some(f=>f[1]===st.freq);
+  const n=[];
+  if (a.platform==="alteryx"){
+    n.push({b: custom ? "Runs in batches through the day" : `Runs ${freqLbl}`, s:"Alteryx Server scheduler"});
+    n.push({b:"Pull the inputs", s:(sources.length?"from "+sources.join(", "):"from the source files")+(IR==="apidata"?" · Download tool + JSON Parse":st.access==="api"?" · connectors or Download tool":" · Input Data tool")});
+    if (st.input==="semi"||st.input==="unstructured") n.push({b:"Read the PDFs", s:"PDF to Text + RegEx parsing", ai:true});
+    if (st.input==="scanned") n.push({b:"OCR the scans", s:"Image to Text (Intelligence Suite)", ai:true});
+    n.push(WR==="recon" ? {b:"Match the records", s:"Join · Fuzzy Match · Formula"} : {b:"Clean, join and summarize", s:"Data Cleansing · Join · Formula · Summarize"});
+    if (st.rules!=="rules") n.push({b:"LLM pass on each row", s:"Prompt tool (Alteryx One)", ai:true});
+    n.push({b:"Check totals and gaps", s:"Test and Message tools"});
+    const ui = st.access==="ui"||st.access==="remote";
+    if (ui && a.pf.pair) n.push({b:`Enter into ${target}`, s:`${PNAME[a.pf.pair.rpa]} bot (screen steps)`, other:true});
+    else if (WR==="report") n.push({b:"Publish the report", s:"Reporting tools · Render · Email tool"});
+    else if (/^(email|outlook|gmail)$/i.test(target)) n.push({b:"Send the result", s:"Email tool"});
+    else n.push({b:`Write to ${target}`, s:"Output Data tool or connector"});
+    if (st.exceptions>=12 || st.rules!=="rules") n.push({b:"Exceptions for review", s:"exceptions file or table", human:true});
+    n.push({b:"Log and report", s:"Server job history"});
+    return n;
+  }
+  const v = VOC[a.platform];
+  n.push(emailTrig ? {b:"New email arrives", s:v.email} : custom ? {b:"Each new item arrives", s:v.queue} : {b:`Runs ${freqLbl}`, s:v.sched});
+  n.push({b:"Pull the inputs", s:(sources.length?"from "+sources.join(", "):"from the source files")+" · "+(st.access==="api"?v.pullApi:v.pullUi)});
+  if (IR==="voice") n.push({b:"Transcribe the calls", s:"speech-to-text from the phone or contact-center system", ai:true});
+  if (st.input!=="structured"){
+    const msgCase = (st.input==="semi"&&emailIn&&IR!=="mixed") || IR==="email" || IR==="chat" || IR==="voice";
+    const [b,s] = msgCase ? v.msg : v.ex[st.input];
+    n.push({b,s,ai:true});
+    if (!msgCase) n.push({b:v.val[0], s:v.val[1], human:true});
+  } else n.push({b:"Validate", s:"totals, duplicates, required fields"});
+  if (WR==="recon") n.push({b:"Match the records", s:"matching rules in the workflow"});
+  if (WR==="approvals"){ n.push({b:"Pre-check against policy", s:v.agent, ai:true}); n.push({b:"Approve or reject", s:a.platform==="uipath"?"Action Center app":"Process Composer human task", human:true}); }
+  else if (WR==="reply"){ n.push({b:"Draft the reply", s:v.agent, ai:true}); n.push({b:"Approve or edit the draft", s:v.esc[1], human:true}); }
+  else if (st.rules!=="rules"){ n.push({b:"Make the judgment call", s:v.agent, ai:true}); n.push({b:v.esc[0], s:v.esc[1], human:true}); }
+  if (WR==="monitor") n.push({b:"Alert on changes", s:notify?notify+" or email":v.send});
+  else if (WR==="reply") n.push({b:"Send the reply", s:v.send});
+  else if (/^(email|outlook|gmail)$/i.test(target)) n.push({b:"Send the result", s:v.send});
+  else n.push({b:`Enter into ${target}`, s: st.access==="api" ? v.inApi : st.access==="remote" ? v.inRemote : v.inUi});
+  if (notify) n.push({b:`Notify in ${notify}`, s:a.platform==="uipath"?"Integration Service connector":"Task Bot or API Task package"});
+  if (st.exceptions>=12 && st.rules==="rules") n.push({b:"Business exceptions", s:`about ${st.exceptions}% → ${v.exc}`, human:true});
+  n.push({b:"Log and report", s:a.cat==="orchestrate"?v.logO:v.log});
+  return n;
+}
+function risks(a, st){
+  st = norm(st); const IR=st.inputRaw, WR=st.workRaw;
+  const nr = [
+    IR==="handwritten" && "Handwriting is the hardest input to extract. Plan for a person to check most fields at first, and push for a digital form at the source.",
+    IR==="voice" && "Nothing can act on calls until they're text. Add a speech-to-text step from your phone or contact-center system first, then automate on the transcripts.",
+    IR==="mixed" && "Split the flow: tables go straight through, and only the documents go through extraction and validation.",
+    IR==="web" && st.access!=="api" && "Web data changes without warning. Ask whether the site offers an export or API before scraping it.",
+    WR==="accounts" && "Use the systems' admin APIs instead of screens where you can, keep an approval on access grants, and log every account change.",
+    WR==="approvals" && "Keep the final approval with a person. Let the automation gather the information and pre-check it against the policy.",
+    WR==="reply" && "Have a person approve drafted replies until accuracy holds, then switch to spot checks.",
+    WR==="recon" && "Unmatched items are the real work. Log why each one didn't match so the rules improve every month.",
+    WR==="monitor" && "Alert only on changes that need action, or people will start ignoring the alerts.",
+    WR==="files" && "For simple file moves, check whether a scheduled script already does the job before buying a platform.",
+  ].filter(Boolean);
+  const r=[];
+  const p=a.platform;
+  if (p==="alteryx"){
+    if (st.access==="ui"||st.access==="remote") r.push(`Alteryx can't click through screens. Keep the data work in Alteryx and hand the screen entry to a ${PNAME[a.pf.pair?.rpa||"uipath"]} bot, or look for an API or import file for the target system.`);
+    if (st.input==="semi"||st.input==="unstructured") r.push("PDF to Text gives you pages or lines, not labeled fields. You'll parse them with RegEx or Text to Columns, and there's no human validation screen for uncertain values.");
+    if (st.input==="scanned") r.push("Image to Text and PDF to Text need the Intelligence Suite add-on and a Full User seat on Alteryx One Professional or Enterprise.");
+    if (st.rules!=="rules") r.push("The Prompt tool runs an LLM on each row, but nothing routes a doubtful answer to a person. Write those rows to a review table and have someone check them.");
+    r.push("Schedule it on Alteryx Server (or Alteryx One) instead of a laptop that has to stay on, and keep file paths and credentials in shared data connections.");
+  } else {
+    if (st.access==="remote") r.push(p==="uipath" ? "Over Citrix the robot only sees an image. Use computer vision with Healing Agent, and expect slower, less reliable runs than with an API." : "Over Citrix the bot only sees an image. Use AISense Recorder, match the device locale to the app's language, and expect slower runs than with an API.");
+    else if (st.access==="ui") r.push(p==="uipath" ? "Screen automation breaks when apps change. Check for an Integration Service connector first; if you must use the UI, turn on Healing Agent." : "Screen automation breaks when apps change. Check for an API Task package first. Generative Recorder's fallback helps only for web pages in Chrome or Edge.");
+    if (p==="aa" && a.cat==="api") r.push("API Tasks run only in Automation Anywhere's cloud and can't touch the desktop or local files. Move any such step into a Task Bot.");
+    if (st.input!=="structured") r.push(p==="uipath" ? "Extraction is never perfect. Route low-confidence fields to Action Center and measure accuracy on real samples first." : "Extraction is never perfect, and Gen AI extraction can be wrong. Route uncertain fields to the Validator and check accuracy on real samples first.");
+    if (st.rules!=="rules") r.push(p==="uipath" ? "Keep the agent to one decision. UiPath recommends at least 30 evaluation cases, a score of 70% or more, and a small rollout first. Give escalations a fixed assignee." : "Give the agent one problem and no more than 10 tools, pass it one item at a time, and step human review down from 100% to 50% to 10% to exceptions only.");
+    if (st.work==="data" && a.pf.fit.alteryx>=45) r.push(`Much of this is data work. If you already have Alteryx, it can do the cleaning and joining more simply, leaving ${PNAME[p]} for the screen and decision steps.`);
+  }
+  if (st.exceptions>=30) r.push(`About ${st.exceptions}% of runs need a person. Fix the most common exception first; it often removes half of them.`);
+  if (/payroll|ssn|social security|bank|salary|medical|patient|password/i.test(st.desc)) r.push("Sensitive data: keep credentials in a vault, give the automation its own least-privilege account, and keep sensitive values out of logs.");
+  if (a.annualHours<25) r.push("Volume is low. A checklist or template may save more than automation.");
+  if (!r.length && !nr.length) r.push("Low risk. Build the happy path, run it beside the manual process for two weeks, then switch over.");
+  return [...r.slice(0,1), ...nr, ...r.slice(1)].slice(0,4);
+}
+
+// ---------- render ----------
+const money = v => (v<0?"-":"")+"$"+Math.abs(Math.round(v)).toLocaleString();
+const hrs = v => Math.round(v).toLocaleString();
+function quadrantSVG(a){
+  const S=200, x=a.ease/100*S, y=S-a.potential/100*S, ex=0.65*S, py=S-0.6*S;
+  const col = a.tone==="good"?"var(--good)":a.tone==="warn"?"var(--warn)":"var(--bad)";
+  const lbl=(tx,ty,t)=>`<text x="${tx}" y="${ty}" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--muted)" text-anchor="middle">${t}</text>`;
+  return `<svg viewBox="-28 -8 240 236" width="100%" style="max-width:250px;display:block" role="img" aria-label="Automation potential ${a.potential}%, ease of implementation ${a.ease}%">
+    <rect x="0" y="0" width="${S}" height="${S}" fill="var(--bg)" stroke="var(--line)"/>
+    <rect x="${ex}" y="0" width="${S-ex}" height="${py}" fill="var(--good-soft)"/>
+    <line x1="${ex}" y1="0" x2="${ex}" y2="${S}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <line x1="0" y1="${py}" x2="${S}" y2="${py}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    ${lbl(ex+(S-ex)/2,14,"Quick win")}${lbl(ex/2,14,"Big bet")}${lbl(ex+(S-ex)/2,S-6,"Partial")}${lbl(ex/2,S-6,"Deprioritize")}
+    <text x="${S/2}" y="${S+20}" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--muted)" text-anchor="middle">EASE OF IMPLEMENTATION →</text>
+    <text x="-12" y="${S/2}" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 -12 ${S/2})">AUTOMATION POTENTIAL →</text>
+    <circle cx="${x}" cy="${y}" r="9" fill="${col}" stroke="var(--sheet)" stroke-width="3"/>
+  </svg>`;
+}
+function platformHTML(a){
+  const pf=a.pf, best=pf.best;
+  const pros = pf.why[best].filter(([v])=>v>0).slice(0,3).map(([,t])=>t);
+  const runner = pf.ranked[1];
+  const cons = pf.ranked.slice(1).map(p=>{ const neg=pf.why[p].find(([v])=>v<0); return neg ? `<b>${PNAME[p]}</b>: ${neg[1]}` : `<b>${PNAME[p]}</b>: also a good fit, ${pf.fit[p]} points`; });
+  let note = "";
+  if (pf.close) note = `<p class="pnote">Close call with ${PNAME[runner]}. When two platforms score within 5 points, pick the one your team already licenses and knows.</p>`;
+  if (pf.pair) note += `<p class="pnote"><b>Pairing:</b> use ${PNAME[pf.pair.data]} for the data cleaning and joining, and a ${PNAME[pf.pair.rpa]} bot for the screen or judgment steps.</p>`;
+  return `<div class="platform">
+    <div class="sheet-h" style="border:0;padding:0"><span class="label">Recommended platform</span><span class="label">fit score</span></div>
+    <h3 class="pbest">${PNAME[best]}</h3>
+    <div class="pbars">${pf.ranked.map(p=>`<div class="pbar ${p===best?"on":""}"><span>${PNAME[p]}</span><div class="track"><i style="width:${pf.fit[p]}%"></i></div><span class="n">${pf.fit[p]}</span></div>`).join("")}</div>
+    ${pros.length?`<ul class="pwhy">${pros.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}
+    <p class="pnot"><span class="label">Why not the others</span><br>${cons.join("<br>")}</p>
+    ${note}
+  </div>`;
+}
+let lastA=null;
+function render(){
+  const a = assess(state); lastA=a;
+  $("annualLbl").textContent = `${hrs(a.totalAsIs)} h of work a year`;
+  const ap = approachFor(a);
+  const nodes = flowNodes(a, state);
+  $("out").innerHTML = `
+    <div class="score-row">
+      <div class="quad">${quadrantSVG(a)}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div><span class="grade t-${a.tone}">${a.grade}</span><p class="verdict-text">${verdictText(a,state)}</p></div>
+        <div class="twin">
+          <div><span class="label">Automation potential</span><b>${a.potential}%</b><small>${a.ded.length?a.ded.map(([k,v])=>`${k} −${v}`).join(" · "):"no deductions"}</small></div>
+          <div><span class="label">Ease of implementation</span><b>${a.ease}%</b><small>${a.band}${a.mult.length?" · "+a.mult.join(", "):""}</small></div>
+        </div>
+      </div>
+    </div>
+    ${platformHTML(a)}
+    <div class="numbers">
+      <div><span class="label">Hours now</span><b>${hrs(a.totalAsIs)}</b><small>${a.fte.toFixed(2)} FTE, incl. rework</small></div>
+      <div><span class="label">Hours saved</span><b>${hrs(a.saved)}</b><small>potential × hours now</small></div>
+      <div><span class="label">Net value</span><b>${money(a.value)}</b><small>per year, after upkeep</small></div>
+      <div><span class="label">Build effort</span><b>${a.build?hrs(a.build)+" h":"—"}</b><small>${a.build?"to first version, on "+PNAME[a.platform]:"process work, not code"}</small></div>
+      <div><span class="label">Upkeep</span><b>${a.upkeep?hrs(a.upkeep)+" h":"—"}</b><small>per year</small></div>
+      <div><span class="label">Payback</span><b>${a.cat==="standardize"?"—":a.payback===Infinity?"Never":a.payback<1?"< 1 mo":a.payback>120?"10+ yr":Math.ceil(a.payback)+" mo"}</b><small>from go-live</small></div>
+    </div>
+    <div class="approach"><span class="label">Recommended approach${a.cat==="standardize"?"":" · "+PNAME[a.platform]}</span><h3>${ap.t}</h3><p>${ap.d}</p><span class="stack">${ap.stack}</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span class="label">Design sketch</span>
+      <div class="flow">${nodes.map((n,i)=>`<div class="node"><div class="box ${n.human?"human":n.ai?"ai":n.other?"other":""}"><b>${n.b}</b><span>${n.s}</span></div>${i<nodes.length-1?'<span class="arrow" aria-hidden="true">→</span>':""}</div>`).join("")}</div>
+      ${a.cat!=="standardize"?`<div class="legend"><span><i style="background:var(--bg)"></i>automated step</span><span><i style="background:var(--blue-soft);border-color:var(--blue)"></i>AI step</span><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>person in the loop</span>${nodes.some(n=>n.other)?`<span><i style="background:var(--sheet);border:1px dashed var(--ink)"></i>handed to another platform</span>`:""}</div>`:""}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span class="label">Watch out for</span><ul class="risks">${risks(a,state).map(r=>`<li>${r}</li>`).join("")}</ul></div>`;
+  syncAI();
+}
+function verdictText(a, st){
+  if (st.missing && st.missing.length) return `Add ${st.missing.join(" and ")} to the description, or fill the field in. Until then these numbers use placeholder values.`;
+  if (!a.feasible) return st.access==="manual" ? "Part of this happens on paper or by phone, which software can't reach. Digitize the intake first." : "The process changes often and the apps only offer a screen, so a bot would break constantly. Stabilize one of the two first.";
+  if (a.annualHours<25) return `About ${Math.round(a.annualHours)} hours of work a year. Automation would cost more to build and maintain than it saves.`;
+  if (a.cat==="standardize") return `Only about ${a.potential}% of this can be automated as it runs today. Remove the judgment calls and exceptions first.`;
+  if (a.payback===Infinity) return "Upkeep would eat the savings. Simplify or batch the process first.";
+  const pb = a.payback<1 ? "under a month" : Math.ceil(a.payback)+" month"+(Math.ceil(a.payback)>1?"s":"");
+  return `About ${a.potential}% of the work can be automated, saving roughly ${hrs(a.saved)} hours a year. Best fit: ${PNAME[a.platform]}, with payback in ${pb}.`;
+}
+function syncInputs(){ const fs=$("freq"); fs.querySelector("[data-custom]")?.remove(); if(!FREQ.some(f=>f[1]===state.freq)){ const o=document.createElement("option"); o.value=state.freq; o.dataset.custom="1"; o.textContent=state.freq.toLocaleString()+" times a year"; fs.prepend(o);} for (const k of ["freq","minutes","people","steps","systems","input","rules","exceptions","stability","access","rate","rework","work","owned","hosting"]) $(k).value = state[k]; $("desc").value=state.desc; }
+const _syncInputs=syncInputs; syncInputs=function(){ _syncInputs(); $("inputText").value=state.inputText; $("workText").value=state.workText; syncCustom(); };
+function flash(keys){ for(const k of keys){ const f=$(k)?.closest(".field"); if(!f) continue; f.classList.remove("flash"); void f.offsetWidth; f.classList.add("flash"); setTimeout(()=>f.classList.remove("flash"),1600);} }
+function readDescription(fromUser){
+  const {out, found} = parseDesc(state.desc);
+  if (state.input==="custom") delete out.input;
+  if (state.work==="custom") delete out.work;
+  const changed = Object.keys(out).filter(k=>String(state[k])!==String(out[k]));
+  Object.assign(state, out); syncInputs(); if (fromUser) flash(changed);
+  $("picked").innerHTML = found.length ? `<span class="label">Picked up</span>${found.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}` : `<span class="note">Mention how often, how long, and which apps, and the sheet fills itself in.</span>`;
+  render();
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderExamples(){ $("examples").innerHTML = EXAMPLES.map((e,i)=>`<button type="button" class="chip" data-e="${i}" aria-pressed="${state.example===i}">${e.name}</button>`).join(""); }
+
+// ---------- events ----------
+$("freq").innerHTML = FREQ.map(([l,n])=>`<option value="${n}">${l}</option>`).join("");
+$("examples").addEventListener("click", e=>{ const b=e.target.closest("[data-e]"); if(!b) return; state.example=+b.dataset.e; state.desc=EXAMPLES[state.example].text; Object.assign(state,{exceptions:12,stability:"rarely",input:"structured",rules:"rules",access:"api",people:1,steps:5,rework:10,work:"move",inputText:"",workText:"",owned:"none",hosting:"cloud"}); renderExamples(); readDescription(true); });
+let dt=null;
+$("desc").addEventListener("input", e=>{ state.desc=e.target.value; if(state.example!==null){state.example=null;renderExamples();} clearTimeout(dt); dt=setTimeout(()=>readDescription(true),500); });
+for (const k of ["freq","minutes","people","steps","rate","exceptions","rework"]) $(k).addEventListener("input", e=>{ state[k]=Math.max(k==="rate"||k==="rework"?0:1, +e.target.value||0); if(k==="freq") state.missing=state.missing.filter(x=>x!=="how often"); if(k==="minutes") state.missing=state.missing.filter(x=>x!=="how long it takes"); render(); });
+for (const k of ["input","rules","stability","access","work","owned","hosting"]) $(k).addEventListener("change", e=>{ state[k]=e.target.value; syncCustom(); if((k==="input"||k==="work") && state[k]==="custom") setTimeout(()=>$(k+"Text").focus(),0); render(); });
+const optLabel = (id,v) => $(id).querySelector(`option[value="${v}"]`)?.textContent || v;
+function syncCustom(){
+  for (const [k,cls] of [["input",classifyInput],["work",classifyWork]]){
+    const on = state[k]==="custom"; $(k+"Wrap").hidden=!on; if(!on) continue;
+    const t=state[k+"Text"], c=cls(t);
+    $(k+"Hint").innerHTML = !t.trim() ? "The assessment updates as you type." : c ? `Treated as <b>${esc(optLabel(k,c))}</b>. The assessment updates as you type.` : `No close match yet, so it's treated as <b>${esc(optLabel(k,k==="input"?"semi":"move"))}</b>. Add a detail or two.`;
+  }
+}
+let ctT=null;
+for (const k of ["input","work"]) $(k+"Text").addEventListener("input", e=>{ state[k+"Text"]=e.target.value; clearTimeout(ctT); ctT=setTimeout(()=>{ syncCustom(); render(); },200); });
+$("systems").addEventListener("input", e=>{ state.systems=e.target.value; render(); });
+
+// ---------- Claude advisor ----------
+let sample=null, canTools=false, turns=[], ctl=null, busy=false;
+const ENUMS = {input:["structured","semi","unstructured","scanned","email","chat","web","apidata","mixed","handwritten","voice"], rules:["rules","mostly","judgment"], stability:["rarely","sometimes","often"], access:["api","ui","remote","manual"], exceptions:[3,12,30,50], work:["data","move","docs","decide","recon","report","entry","accounts","files","monitor","reply","approvals"], owned:Object.keys(OWNED), hosting:["cloud","onprem"]};
+function intake(){ return {...(state.input==="custom"?{input_described_as:state.inputText}:{}), ...(state.work==="custom"?{work_described_as:state.workText}:{}), description:state.desc, runs_per_year:state.freq, minutes_per_run:state.minutes, people:state.people, steps:state.steps, systems_in_order:state.systems, input_type:state.input, decisions:state.rules, exception_pct:state.exceptions, process_change:state.stability, system_access:state.access, kind_of_work:state.work, platforms_owned:state.owned, hosting:state.hosting, rework_review_pct:state.rework, cost_per_hour_usd:state.rate, details_missing_from_description:state.missing}; }
+function assessmentSummary(){ const a=assess(state); const ap=approachFor(a); return {feasible_now:a.feasible, automation_potential_pct:a.potential, potential_deductions:a.ded.map(([k,v])=>k+" -"+v), ease_of_implementation_pct:a.ease, ease_band:a.band, ease_multipliers:a.mult, priority:a.grade, recommended_platform:PNAME[a.platform], platform_fit_scores:Object.fromEntries(PLATFORMS.map(p=>[PNAME[p],a.pf.fit[p]])), platform_reasons:Object.fromEntries(PLATFORMS.map(p=>[PNAME[p],a.pf.why[p].map(([v,t])=>(v>0?"+":"")+v+" "+t)])), close_call:a.pf.close, pairing:a.pf.pair?{data:PNAME[a.pf.pair.data],bot:PNAME[a.pf.pair.rpa]}:null, as_is_hours_per_year_incl_rework:Math.round(a.totalAsIs), fte:+a.fte.toFixed(2), hours_saved_per_year:Math.round(a.saved), build_hours:a.build, upkeep_hours_per_year:a.upkeep, net_value_usd_per_year:Math.round(a.value), payback_months:a.payback===Infinity?null:+a.payback.toFixed(1), recommended_approach:ap.t, approach_stack:ap.stack, design_steps:flowNodes(a,state).map(n=>n.b+" ("+n.s+")"), risks:risks(a,state)}; }
+let logEl=null; const logLine = t=>{ if(logEl){ const d=document.createElement("div"); d.textContent="› "+t; logEl.appendChild(d);} };
+const TOOLS = [
+  {name:"read_intake", description:"Returns the user's task description and every field of the intake sheet as currently filled by the keyword parser.", execute(){ logLine("Read the intake sheet"); return intake(); }},
+  {name:"update_intake", description:"Corrects intake fields the parser got wrong, based on the description. Only include fields you are changing. The page updates live. Returns the corrected intake.",
+    inputSchema:{type:"object", properties:{
+      runs_per_year:{type:"number", description:"Times the task runs per year (daily≈230, weekly=52, monthly=12)"},
+      minutes_per_run:{type:"number"}, people:{type:"number", description:"People who each do the task"}, steps:{type:"number", description:"Distinct manual steps per run"},
+      systems_in_order:{type:"string", description:"Comma-separated apps/files, the destination system last"},
+      input_type:{type:"string", enum:ENUMS.input, description:"structured = tables/rows; semi = PDFs or forms with a few layouts; unstructured = free text, many layouts; scanned = scans or photos; email = email bodies; chat = chat messages or tickets; web = data on websites; apidata = JSON/XML from APIs; mixed = tables plus documents; handwritten; voice = calls or recordings"}, decisions:{type:"string", enum:ENUMS.rules}, exception_pct:{type:"number", enum:ENUMS.exceptions},
+      process_change:{type:"string", enum:ENUMS.stability}, system_access:{type:"string", enum:ENUMS.access, description:"api = connectors/APIs, ui = screen only, remote = Citrix/remote desktop, manual = paper/phone"},
+      rework_review_pct:{type:"number", description:"Extra time spent fixing errors and reviewing, as % of base time"},
+      kind_of_work:{type:"string", enum:ENUMS.work, description:"data = combining or cleaning data; recon = reconciling or matching records; report = recurring reports; move = moving data between apps; entry = keying data into an app; accounts = setting up accounts or access; files = moving or filing documents; monitor = checking a site or system and alerting; docs = reading documents; decide = making decisions on requests; reply = answering or routing emails and tickets; approvals = approvals and sign-offs"},
+      platforms_owned:{type:"string", enum:ENUMS.owned, description:"Automation platforms the user says they already have"},
+      hosting:{type:"string", enum:ENUMS.hosting}}},
+    execute(inp){
+      const map={runs_per_year:"freq",minutes_per_run:"minutes",people:"people",steps:"steps",systems_in_order:"systems",input_type:"input",decisions:"rules",exception_pct:"exceptions",process_change:"stability",system_access:"access",rework_review_pct:"rework",kind_of_work:"work",platforms_owned:"owned",hosting:"hosting"};
+      const changed=[];
+      for (const [k,v] of Object.entries(inp||{})){ const sk=map[k]; if(!sk||v==null) continue;
+        let val=v;
+        if (sk==="freq") val=Math.max(1,Math.round(Number(v)));
+        else if (sk==="rework") val=Math.max(0,Math.min(200,Math.round(Number(v))||0));
+        else if (["minutes","people","steps"].includes(sk)) val=Math.max(1,Math.round(Number(v))||1);
+        else if (sk==="exceptions"){ val=ENUMS.exceptions.reduce((b,x)=>Math.abs(x-Number(v))<Math.abs(b-Number(v))?x:b,12); }
+        else if (sk==="systems") val=String(v).slice(0,200);
+        else if (!ENUMS[sk].includes(String(v))) continue;
+        if (String(state[sk])!==String(val)){ state[sk]=val; changed.push(sk); }
+        if (sk==="freq") state.missing=state.missing.filter(x=>x!=="how often"); if (sk==="minutes") state.missing=state.missing.filter(x=>x!=="how long it takes");
+      }
+      syncInputs(); flash(changed); render();
+      logLine(changed.length ? "Corrected "+changed.map(k=>({freq:"frequency",rules:"decisions",input:"input type",access:"system access",stability:"process change",work:"kind of work",owned:"platforms owned"}[k]||k)).join(", ") : "Intake looked right");
+      return intake();
+    }},
+  {name:"get_assessment", description:"Returns the assessment computed from the intake sheet: feasibility, automation potential and ease of implementation, priority, the recommended platform with fit scores and reasons for UiPath, Automation Anywhere and Alteryx, any pairing, hours saved, build effort, upkeep, payback, the recommended approach and stack, design steps and risks.", execute(){ logLine("Ran the assessment"); return assessmentSummary(); }},
+];
+const RULES = `You are a senior intelligent automation consultant who knows UiPath, Automation Anywhere (Automation 360) and Alteryx well, reviewing a task someone wants to automate, inside an assessment app that recommends a platform.
+Process: 1) call read_intake. 2) Compare the description with the fields. A keyword parser filled them, so fix anything it got wrong or missed with update_intake (only fields the description supports; leave cost per hour alone; set platforms_owned only if the user said what they have). 3) call get_assessment. 4) Write your review.
+
+What each platform is for, from each vendor's documentation:
+- Alteryx (Designer, Alteryx Server, Alteryx One): data blending, cleaning, joining, summarizing and reporting. Input Data and Output Data tools, connectors, the Download tool for REST APIs, the Server scheduler. Intelligence Suite adds PDF to Text and Image to Text (text and OCR, output as pages or lines, no labeled fields). The Prompt tool sends one LLM prompt per row (Alteryx One Professional or Enterprise, Full Users). It does not automate application screens and has no human task queue.
+- UiPath: Studio and Orchestrator robots, Integration Service connectors and API workflows, UI Automation with Healing Agent, IXP (Document Understanding, Generative Extraction, Communications Mining), Agent Builder agents with Action Center escalations, Maestro for orchestration. Agents only for judgment; 30+ evaluation cases, 70%+ score, canary rollout. On-prem through Automation Suite.
+- Automation Anywhere: API Tasks (cloud only, headless, no desktop), Task Bots with the Recorder, Generative Recorder (Chrome and Edge web pages), AISense for Citrix, Workload Management queues, Email trigger, Document Automation with the Validator, AI Agent Studio (one problem per agent, 10 tools or fewer, staged review 100% to 50% to 10% to exceptions), Process Composer human tasks.
+- UiPath and Automation Anywhere overlap heavily; when they score close, the platform the team already owns usually wins. Data-heavy work with a screen-entry step is often best split: Alteryx for the data, an RPA bot for the screens.
+
+Write 180-240 words of plain text, no markdown symbols. Use exactly these labeled paragraphs: "Verdict:" (feasibility, potential, ease, hours saved and payback from the tool), "Platform:" (which platform and why, in one or two sentences; if you would choose differently than the tool, say so and why; mention a pairing if useful), "How I'd build it:" (the concrete design in order, naming that platform's components), "Version 1 in two weeks:" (the smallest slice worth shipping first), "Risks:" (the one or two that matter most). If details_missing_from_description is not empty, do not invent them: say the numbers are placeholders, ask for exactly those details, and give only a provisional view.`;
+function syncAI(){ $("runAgent").disabled = busy || !sample || !state.desc.trim(); }
+function bubble(cls,text){ const el=document.createElement(cls==="q"?"div":"p"); el.className=cls==="q"?"msg-q":"ai-out"; el.textContent=text; $("chat").appendChild(el); return el; }
+const ERR={not_granted:"The advisor needs your OK to use Claude. Reload the page to be asked again.", rate_limited:"Too many requests right now. Try again in a minute.", session_expired:"Sign in to Claude again to use the advisor.", sampling_disabled:"Claude isn't available on this account.", refused:"The advisor couldn't answer that. Try rephrasing.", upstream_error:"The connection dropped. Try again."};
+async function runAgent(q){
+  if(!sample||busy) return; busy=true; syncAI(); $("stopAgent").hidden=false;
+  if (!q){ $("chat").innerHTML=""; turns=[{role:"user", content:RULES+"\n\nReview the task."}]; }
+  else { bubble("q",q); turns.push({role:"user", content:q}); }
+  logEl=document.createElement("div"); logEl.className="log"; $("chat").appendChild(logEl);
+  const status=document.createElement("div"); status.textContent="› Thinking…"; logEl.appendChild(status);
+  const out=bubble("a",""); ctl=new AbortController();
+  const input = canTools ? turns : [{role:"user", content:RULES.replace(/Process:[\s\S]*?4\) Write your review\./,"Use the intake and assessment below.")+"\n\nIntake:\n"+JSON.stringify(intake())+"\n\nAssessment:\n"+JSON.stringify(assessmentSummary())}, ...turns.slice(1)];
+  try{
+    const opts={signal:ctl.signal, onText:({text})=>{ out.textContent=text; }};
+    if (canTools) opts.tools=TOOLS; else opts.cache=false;
+    const {text,truncated}=await sample(input,opts);
+    out.textContent=text+(truncated?"\n\n(Cut short.)":""); turns.push({role:"assistant",content:text});
+    status.remove(); $("askForm").hidden=false;
+  }catch(e){
+    out.textContent=e.text??""; status.textContent = e.code==="cancelled" ? "› Stopped." : "› "+(ERR[e.code]||ERR.upstream_error);
+    if (q) turns.pop();
+  }finally{ busy=false; logEl=null; $("stopAgent").hidden=true; syncAI(); }
+}
+$("runAgent").onclick=()=>runAgent(null);
+$("stopAgent").onclick=()=>ctl&&ctl.abort();
+$("askForm").addEventListener("submit",e=>{ e.preventDefault(); const q=$("askInput").value.trim(); if(!q) return; $("askInput").value=""; runAgent(q); });
+
+// ---------- boot ----------
+state.desc = EXAMPLES[0].text; renderExamples(); syncInputs(); readDescription(false);
+$("runAgent").disabled=true;
+(async()=>{
+  try{ sample = window.claude ? await window.claude.use("sample") : null; }catch{ sample=null; }
+  if(!sample){ $("aiBtns").hidden=true; $("aiNote").textContent="The written review runs on Claude and appears when this page is opened inside Claude. The scoring, savings estimate and design sketch above work for everyone."; return; }
+  try{ canTools = !!(await sample.limits()).tools; }catch{ canTools=false; }
+  syncAI();
+})();
+</script>
+
+</body></html>
