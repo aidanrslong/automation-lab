@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aidan Long · Agentic Automation Developer</title>
+<meta name="description" content="Aidan Long: senior RPA and agentic automation developer. UiPath, Automation Anywhere and Alteryx certified. Core developer on a prior authorization automation that saved 20,000 hours and $3M a year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,600;75..125,800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --sheet:#fff; --line:#d6dce3; --rule:#e7ebef; --ink:#17222e; --muted:#5b6876;
+  --accent:#d9591f; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5; --good:#1c7a4c; --good-soft:#ddf0e5;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141a; --sheet:#161d25; --line:#2a3542; --rule:#212a35; --ink:#e4eaf0; --muted:#93a1b0;
+  --accent:#f0814a; --accent-soft:#3a2216; --blue:#7fb0de; --blue-soft:#1b2a3a; --good:#5ccb8e; --good-soft:#16301f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body)}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:30px 18px 60px}
+.nav{display:flex;justify-content:space-between;gap:12px;font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:26px}
+.nav a{text-decoration:none}.nav a:hover{color:var(--ink)}
+.label{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:22px}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+h1{font:800 clamp(46px,9vw,96px)/.9 var(--f-display);font-stretch:82%;text-transform:uppercase;letter-spacing:-.015em;margin:6px 0 0}
+h1 em{font-style:normal;color:var(--accent)}
+.role{font:800 clamp(18px,2.6vw,24px)/1.15 var(--f-display);font-stretch:90%;text-transform:uppercase;margin:14px 0 0}
+.lede{color:var(--muted);font-size:18px;max-width:58ch;margin:12px 0 0}
+.contact{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 15px var(--f-body);text-decoration:none;border-radius:5px;padding:9px 14px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{border-color:var(--ink)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn .k{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.where{font:600 12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+.impact{margin-top:28px;background:var(--ink);color:var(--bg);border-radius:8px;padding:24px 24px 20px;position:relative;overflow:hidden}
+.impact .label{color:inherit;opacity:.7}
+.impact h2{font:800 clamp(22px,3.4vw,32px)/1.05 var(--f-display);font-stretch:88%;text-transform:uppercase;margin:6px 0 4px}
+.impact p{margin:0;opacity:.8;max-width:70ch}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:20px}
+@media (max-width:720px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num b{display:block;font:800 clamp(34px,6vw,58px)/1 var(--f-display);font-stretch:85%;color:var(--accent);font-variant-numeric:tabular-nums}
+.num span{display:block;font-size:14px;opacity:.85;margin-top:4px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:20px;font:600 12px var(--f-mono)}
+.flow i{font-style:normal;border:1px solid rgba(127,127,127,.5);border-radius:4px;padding:5px 8px;transition:background .3s,color .3s,border-color .3s}
+.flow i.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.flow s{text-decoration:none;opacity:.5}
+
+section{margin-top:40px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px;flex-wrap:wrap}
+.sh h2{font:800 26px var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font:500 14px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:5px 11px;border-radius:4px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.job{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+@media (max-width:720px){.job{grid-template-columns:minmax(0,1fr)}}
+.job h3{font:800 20px/1.1 var(--f-display);font-stretch:90%;text-transform:uppercase;margin:0}
+.job .co{font-size:14px;color:var(--muted);margin-top:6px}
+.job .dates{font:600 12px var(--f-mono);color:var(--accent);margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
+ul.bul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.bul li{padding:8px 10px 8px 26px;position:relative;border-radius:5px;transition:background .25s,opacity .25s}
+ul.bul li::before{content:"";position:absolute;left:10px;top:1.05em;width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}
+ul.bul li.dim{opacity:.35}
+ul.bul li.hit{background:var(--accent-soft)}
+ul.bul li .tags{display:block;font:500 11.5px var(--f-mono);color:var(--muted);margin-top:3px}
+.job.small{grid-template-columns:200px minmax(0,1fr);margin-top:12px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card h3{font:800 18px/1.15 var(--f-display);font-stretch:90%;text-transform:uppercase;margin:0}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card a.go{font:600 14px var(--f-body);color:var(--accent);text-decoration:none;margin-top:auto}
+.card.feature{border:2px solid var(--accent)}
+.cert{display:flex;gap:12px;align-items:center}
+.seal{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:800 13px var(--f-display);color:var(--accent);background:var(--accent-soft)}
+.inds{display:flex;flex-wrap:wrap;gap:8px}
+.ind{font:600 13px var(--f-mono);background:var(--blue-soft);color:var(--blue);padding:5px 10px;border-radius:4px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--sheet)}
+@media (max-width:820px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.how div{padding:16px;border-right:1px solid var(--line)}
+.how div:last-child{border-right:0}
+.how b{display:block;font:800 15px var(--f-display);text-transform:uppercase;font-stretch:90%}
+.how small{display:block;font:600 11px var(--f-mono);color:var(--accent);margin-bottom:6px}
+.how p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.cta{margin-top:44px;border:2px solid var(--ink);border-radius:8px;padding:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.cta h2{font:800 clamp(24px,4vw,36px)/1 var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0}
+.cta p{margin:6px 0 0;color:var(--muted)}
+.cta .contact{flex-direction:row;flex-wrap:wrap}
+[hidden]{display:none!important}
+footer{margin-top:24px;font-size:13px;color:var(--muted)}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a href="../">← Automation Lab</a><span>Resume</span></nav>
+
+  <header class="hero">
+    <div>
+      <span class="label">Senior RPA & agentic automation developer</span>
+      <h1>Aidan <em>Long</em></h1>
+      <p class="role">I find the work worth automating, then build it</p>
+      <p class="lede">Five years at an automation consultancy, embedded with enterprise clients in healthcare, insurance and banking: running discovery, designing the process, building the bots and AI agents, and getting them adopted.</p>
+    </div>
+    <div class="contact" id="contact">
+      <span class="where">Austin, TX</span>
+      <a class="btn primary" href="mailto:aidan.rs.long@gmail.com"><span class="k">Email</span>aidan.rs.long@gmail.com</a>
+      <a class="btn" href="tel:+19787602004"><span class="k">Phone</span>978-760-2004</a>
+      <a class="btn" id="liBtn" href="#" target="_blank" rel="noopener" hidden><span class="k">LinkedIn</span>Connect</a>
+    </div>
+  </header>
+
+  <div class="impact" id="impact">
+    <span class="label">Signature project · Lydonia · specialty pharmacy</span>
+    <h2>Prior authorization, automated end to end</h2>
+    <p>Core developer on an AI-driven automation of the prior authorization process: reading incoming requests, checking them against payer rules and moving them through without manual re-keying.</p>
+    <div class="nums">
+      <div class="num"><b data-to="20000" data-fmt="int">0</b><span>hours saved per year</span></div>
+      <div class="num"><b data-to="3" data-fmt="money">$0M</b><span>saved per year</span></div>
+      <div class="num"><b data-to="362" data-fmt="pct">0%</b><span>ROI in 3 years</span></div>
+      <div class="num"><b data-to="41" data-fmt="int">0</b><span>FTEs moved to patient care</span></div>
+    </div>
+    <div class="flow" id="flow" aria-hidden="true"><i>Request in</i><s>→</s><i>Document AI</i><s>→</s><i>Payer rules</i><s>→</s><i>AI agents</i><s>→</s><i>Human review</i><s>→</s><i>Submitted</i></div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>How I work</h2><span class="label">discovery to adoption</span></div>
+    <div class="how">
+      <div><small>01</small><b>Find it</b><p>Discovery workshops and process mining to find the workflows where automation moves a metric.</p></div>
+      <div><small>02</small><b>Design it</b><p>Business analyst (PDDs) and solution architect (SDDs): clear designs the build team can run with.</p></div>
+      <div><small>03</small><b>Build it</b><p>Unattended bots, document AI and agentic solutions in UiPath, Automation Anywhere and Alteryx.</p></div>
+      <div><small>04</small><b>Land it</b><p>Demos early, then UAT, deployment, hypercare, handover and adoption.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Experience</h2><span class="label">click a skill to see where I used it</span></div>
+    <div class="chips" id="chips"></div>
+    <div class="job">
+      <div>
+        <h3>Senior RPA & APA Software Developer</h3>
+        <div class="co"><b>Lydonia</b> (lydonia.ai), Westwood, MA · automation consultancy, 150+ customers</div>
+        <div class="dates">May 2022 – Apr 2026</div>
+      </div>
+      <ul class="bul" id="bullets"></ul>
+    </div>
+    <div class="job small">
+      <div>
+        <h3>Contract RPA Developer</h3>
+        <div class="co"><b>Lydonia</b></div>
+        <div class="dates">May 2021 – 2022</div>
+      </div>
+      <ul class="bul"><li data-t="uipath,build">Built and supported UiPath automations for Lydonia clients<span class="tags">UiPath · build</span></li></ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Projects</h2><span class="label">try them</span></div>
+    <div class="grid3">
+      <div class="card feature">
+        <span class="label">Live · AI agent</span>
+        <h3>Should We Bot?</h3>
+        <p>Describe a manual task in plain English. It scores feasibility, estimates hours saved, ROI and payback, picks UiPath, Automation Anywhere or Alteryx, and a Claude agent with tool calls writes the build plan.</p>
+        <a class="go" href="../should-we-bot/">Open it →</a>
+      </div>
+      <div class="card">
+        <span class="label">Coming soon</span>
+        <h3>Bot Rescue</h3>
+        <p>Diagnoses a fragile bot from its symptoms and exception messages, then recommends keep, harden, move to APIs, add AI, rebuild as an agent, or retire.</p>
+      </div>
+      <div class="card">
+        <span class="label">Coming soon</span>
+        <h3>Selector Doctor</h3>
+        <p>Paste a brittle UiPath selector or Automation Anywhere object property and get a sturdier version with a fallback.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Certified</h2><span class="label">and where I've delivered</span></div>
+    <div class="grid3">
+      <div class="card cert"><span class="seal">Ui</span><div><h3>UiPath</h3><p>Certified Advanced RPA Developer</p></div></div>
+      <div class="card cert"><span class="seal">AA</span><div><h3>Automation Anywhere</h3><p>Advanced certification</p></div></div>
+      <div class="card cert"><span class="seal">Ax</span><div><h3>Alteryx</h3><p>Designer Advanced</p></div></div>
+    </div>
+    <div class="inds" style="margin-top:16px"><span class="ind">Healthcare</span><span class="ind">Insurance</span><span class="ind">Banking</span><span class="ind">Credit unions</span><span class="ind">Financial services</span><span class="ind">Manufacturing</span></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Education</h2></div>
+    <div class="card"><h3>Washington and Lee University</h3><p>BA, Cognitive and Behavioral Sciences · minor in Philosophy · Lexington, VA, 2020</p></div>
+  </section>
+
+  <div class="cta">
+    <div><h2>Let's talk automation</h2><p>Open to automation developer and architect roles, and customer-facing AI and automation roles. Austin or remote.</p></div>
+    <div class="contact">
+      <a class="btn primary" href="mailto:aidan.rs.long@gmail.com"><span class="k">Email</span>aidan.rs.long@gmail.com</a>
+      <a class="btn" href="tel:+19787602004"><span class="k">Phone</span>978-760-2004</a>
+    </div>
+  </div>
+  <footer>Figures for the prior authorization project are from Lydonia's published case study. Demos are independent projects, not affiliated with UiPath, Automation Anywhere or Alteryx.</footer>
+</div>
+
+<script>
+const LINKEDIN = "";   // e.g. https://www.linkedin.com/in/your-handle
+if (LINKEDIN){ const b=document.getElementById("liBtn"); b.href=LINKEDIN; b.hidden=false; }
+
+const SKILLS = [["all","Everything"],["discovery","Discovery"],["design","PDDs & SDDs"],["uipath","UiPath"],["aa","Automation Anywhere"],["alteryx","Alteryx"],["ai","AI agents & IDP"],["delivery","UAT & deployment"],["infra","Orchestrator & infrastructure"],["leadership","Standards & mentoring"],["health","Healthcare"]];
+const BULLETS = [
+  ["Core developer on end-to-end AI-driven prior authorization automation for a specialty pharmacy: 20,000 hours and $3M saved per year, 362% ROI in 3 years, and 41 FTEs reallocated to patient care","ai,health,build"],
+  ["Ran discovery with client stakeholders, using process mining to find and scope the workflows where automation and AI would move a metric","discovery"],
+  ["Worked directly with clients as Business Analyst (PDDs) and Solution Architect (SDDs) across healthcare, banking and insurance, turning complex processes into clear designs for the build team","design,discovery,health"],
+  ["Delivered simple, medium and complex unattended UiPath automations, plus intelligent document processing and agentic solutions orchestrating multiple AI agents across UiPath, Automation Anywhere and Alteryx","uipath,aa,alteryx,ai,build"],
+  ["Managed UiPath Orchestrator, Automation Anywhere Control Room and Alteryx Server infrastructure for client environments","infra,uipath,aa,alteryx"],
+  ["Delivered client demos and proofs of concept so users could review working automations early in each project","delivery,discovery"],
+  ["Led testing, UAT, production deployment and hypercare, then handed automations over to client operations teams and drove adoption after go-live","delivery"],
+  ["Created architecture standards for automation design and development, QA'd offshore builds and mentored junior developers","leadership,design"],
+  ["Ran Citizen Development programs for client teams of 3 to 30: training, mentoring and standards","leadership,delivery"],
+];
+const TAGNAME = Object.fromEntries(SKILLS); TAGNAME.build="Build";
+const $=id=>document.getElementById(id);
+$("bullets").innerHTML = BULLETS.map(([t,tags])=>`<li data-t="${tags}">${t}<span class="tags">${tags.split(",").map(k=>TAGNAME[k]||k).join(" · ")}</span></li>`).join("");
+let cur="all";
+function renderChips(){ $("chips").innerHTML = SKILLS.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${cur===k}">${l}</button>`).join(""); }
+function filter(){ document.querySelectorAll("ul.bul li").forEach(li=>{ const on = cur==="all" || li.dataset.t.split(",").includes(cur); li.classList.toggle("dim",!on); li.classList.toggle("hit",on&&cur!=="all"); }); }
+$("chips").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; cur = cur===b.dataset.k && cur!=="all" ? "all" : b.dataset.k; renderChips(); filter(); });
+renderChips();
+
+// impact counters + flow animation
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = (v,f)=> f==="money" ? "$"+v.toFixed(v<3?1:0).replace(/\.0$/,"")+"M" : f==="pct" ? Math.round(v)+"%" : Math.round(v).toLocaleString();
+function countUp(){
+  document.querySelectorAll(".num b").forEach(el=>{
+    const to=+el.dataset.to, f=el.dataset.fmt;
+    if (reduce){ el.textContent=fmt(to,f); return; }
+    const t0=performance.now(), dur=1600;
+    const step=t=>{ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=fmt(to*e,f); if(p<1) requestAnimationFrame(step); else el.textContent=fmt(to,f); };
+    requestAnimationFrame(step);
+  });
+  const nodes=[...document.querySelectorAll("#flow i")]; let i=0;
+  if (!reduce) setInterval(()=>{ nodes.forEach((n,j)=>n.classList.toggle("on",j===i)); i=(i+1)%nodes.length; },700);
+  else nodes.forEach(n=>n.classList.add("on"));
+}
+const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); countUp(); } },{threshold:.35});
+io.observe($("impact"));
+</script>
+</body>
+</html>
