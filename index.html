@@ -55,7 +55,7 @@ footer b{color:var(--ink)}
     <div>
       <span class="label">UiPath · Automation Anywhere · Alteryx</span>
       <h1>Automation <em>Lab</em></h1>
-      <p class="lede">Small AI agent demos for the questions automation teams answer every week: should we automate this, how should we build it, and what's it worth. Each one runs in your browser.</p>
+      <p class="lede">Small AI agent demos for the questions automation teams answer every week: should we automate this, why does this bot keep breaking, and how do we make it sturdier. Each one runs in your browser.</p>
     </div>
     <div class="byline">Built by <b>Aidan Long</b><br>Intelligent automation developer</div>
   </header>
@@ -64,55 +64,27 @@ footer b{color:var(--ink)}
     <a class="card live" href="should-we-bot/">
       <span class="status on">Live</span>
       <h2>Should We Bot?</h2>
-      <p>Describe a tedious task. It scores whether it's worth automating, picks the platform that fits best, estimates hours and dollars saved, and sketches the design.</p>
+      <p>Describe a tedious task. It scores whether it's worth automating, picks the platform that fits best, estimates hours and dollars saved, and sketches the design. A Claude agent can review it and write a build plan.</p>
       <span class="stack">Automation potential · ease · platform fit · ROI</span>
       <span class="go">Open the advisor →</span>
     </a>
-    <a class="card live" href="prior-auth/">
-      <span class="status on">Live</span>
-      <h2>Prior Auth Intake Agent</h2>
-      <p>Reads a faxed prior authorization request, sends low-confidence fields to a person, checks the payer's criteria and routes the case. Made-up sample data only.</p>
-      <span class="stack">Document AI · human-in-the-loop · agentic routing</span>
-      <span class="go">Open the agent →</span>
-    </a>
-    <div class="card live">
-      <span class="status on">Live</span>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
       <h2>Bot Rescue</h2>
-      <p>Describe a bot that keeps breaking, or paste its error messages. It scores how fragile the bot is, prices keeping it as is, and recommends keep, harden, move to APIs, add AI, rebuild with an agent or retire, with a migration plan.</p>
-      <span class="stack">Fragility score · exception triage · rescue plan</span>
-      <span class="go"><a href="bot-rescue/uipath/" style="color:inherit">UiPath →</a> &nbsp;·&nbsp; <a href="bot-rescue/automation-anywhere/" style="color:inherit">Automation Anywhere →</a></span>
+      <p>Describe a fragile bot that keeps failing and paste its exception messages. It diagnoses the cause and recommends keep, harden, move to APIs, add AI, rebuild as an agent, or retire.</p>
+      <span class="stack">Exception triage · resilience · modernization</span>
     </div>
-    <a class="card live" href="selector-doctor/">
-      <span class="status on">Live</span>
+    <div class="card">
+      <span class="status soon">Coming soon</span>
       <h2>Selector Doctor</h2>
-      <p>Paste a fragile UiPath selector or Automation Anywhere object properties. It flags the dynamic attributes, prescribes a sturdier version with a fallback, and tests both against simulated page changes.</p>
+      <p>Paste a fragile UiPath selector or Automation Anywhere object property. It flags the dynamic attributes and suggests a sturdier version with a fallback.</p>
       <span class="stack">UI automation · resilience · maintenance</span>
-      <span class="go">Open the doctor →</span>
-    </a>
-    <div class="card">
-      <span class="status soon">Coming soon</span>
-      <h2>PDD Drafter</h2>
-      <p>Interviews a process owner step by step (trigger, systems, exceptions, volumes) and writes a Process Design Document with a flow diagram.</p>
-      <span class="stack">Discovery · documentation · process mapping</span>
     </div>
-    <div class="card">
-      <span class="status soon">Coming soon</span>
-      <h2>Agent or Bot? Blueprint</h2>
-      <p>Splits a workflow into fixed rules, AI agent steps and human sign-offs, then lays out tools, guardrails and escalation points on each platform.</p>
-      <span class="stack">Agentic design · guardrails · escalation</span>
-    </div>
-    <div class="card">
-      <span class="status soon">Coming soon</span>
-      <h2>Business Case Builder</h2>
-      <p>Turns volume, handle time, labor cost and build cost into ROI, payback and hours freed, on a one-page summary leaders can read.</p>
-      <span class="stack">ROI · payback · capacity</span>
-    </div>
-
   </div>
 
   <section class="how">
     <h2>How these work</h2>
-    <p>Each demo is a single page with its logic in the browser, and nothing you type is saved. The optional Claude agent sends the case you're looking at to the Claude API through a small proxy. Scores and estimates come from published vendor guidance plus each tool's own stated assumptions, which every page lists.</p>
+    <p>Each demo is a single page with its logic in the browser, and nothing you type is saved. The optional Claude agent sends what you're looking at to the Claude API through a small proxy. Scores and estimates come from published vendor guidance plus each tool's own stated assumptions, which every page lists.</p>
   </section>
 
   <footer>
