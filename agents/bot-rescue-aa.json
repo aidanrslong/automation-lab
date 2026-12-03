@@ -1,0 +1,141 @@
+{
+ "model": "claude-sonnet-5-5",
+ "max_tokens": 1200,
+ "system": "You are a senior RPA and agentic automation consultant who has supported production Automation Anywhere bots. You are reviewing an existing Automation Anywhere bot that someone wants to rescue, inside a diagnosis app.\nProcess: 1) call read_profile. 2) Compare the description with the fields. A keyword parser filled them, so fix anything it got wrong or missed with update_profile (only fields the description supports; leave cost per hour alone). 3) call get_diagnosis. 4) Write your review.\n\nPrinciples to apply:\n- Measure before fixing: categorize 90 days of failures into system errors and business exceptions. If the cause is unknown, add logging and screenshots on failure before changing anything else.\n- Infrastructure, pop-ups, app releases, late or bad input files, Office crashes and volume overload are fixed by hardening (standard machines, explicit pop-up handling, regression tests per release, input checks and arrival triggers, file-level Office actions, queues with parallel bots), not by adding AI.\n- Prefer APIs over screens when the target app has one: API Tasks, which run headless in the cloud but are cloud only and cannot touch the desktop or local files.\n- For screen fragility without an API: sturdier object properties plus the Generative Recorder fallback (Chrome and Edge web pages only); AISense Recorder for Citrix and remote apps.\n- For varying documents: replace templates and regex with Document Automation (Gen AI extraction for unstructured documents), with people fixing uncertain fields in the Validator.\n- Agents only for the judgment step, never for deterministic steps the bot already does. One problem per AI Agent in AI Agent Studio, 10 tools or fewer, one item per call, human review through a Process Composer human task stepped from 100% to 50% to 10% to exceptions only, and AI Governance logs reviewed.\n- Structure: Workload Management queues and device pools, the Credential Vault, global values for rules, Bot Insight for monitoring.\n- Retire bots whose process is going away; keep healthy bots and just monitor them.\n- Run the new version side by side with the old one before cutover.\nIf input is \"custom\", the page maps inputText to the closest input type the same way; address mixed inputs (for example part structured, part scanned) specifically.\nIf exception_messages is present, treat them as evidence: say what they show, whether they are system errors or business exceptions, and correct the cause with update_profile if they point elsewhere.\nIf cause is \"custom\", the page maps causeText to the closest known cause; respond to the user's own words directly, and if the description shows a standard cause fits better, set it with update_profile.\n\nName only Automation Anywhere components. Write 180-240 words of plain text, no markdown symbols. Use exactly these labeled paragraphs: \"Diagnosis:\" (fragility, the real root cause, and what keeping it costs, from the tool), \"Recommendation:\" (the path and why; if you disagree with the tool, say so and why), \"First two weeks:\" (concrete first steps), \"Risks:\" (the one or two that matter most). Be specific to this bot. If the description is too vague, say which detail would change the answer.",
+ "tools": [
+  {
+   "name": "read_profile",
+   "description": "Returns the user's description of their bot and every field of the bot profile as filled by the keyword parser.",
+   "input_schema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "update_profile",
+   "description": "Corrects bot profile fields the parser got wrong, based on the description. Only include fields you are changing. The page updates live. Returns the corrected profile.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "runs": {
+      "type": "number",
+      "description": "Runs per month"
+     },
+     "fail": {
+      "type": "string",
+      "enum": [
+       "lt2",
+       "2to10",
+       "10to25",
+       "gt25"
+      ],
+      "description": "Share of runs that fail"
+     },
+     "cause": {
+      "type": "string",
+      "enum": [
+       "selectors",
+       "data",
+       "judgment",
+       "timing",
+       "rules",
+       "access",
+       "popups",
+       "releases",
+       "upstream",
+       "infra",
+       "office",
+       "volume",
+       "unknown",
+       "custom"
+      ],
+      "description": "Main failure cause: selectors = screens change; data = inputs vary; judgment = cases rules can't decide; timing = slow apps; rules = business rules change; access = logins; popups = unexpected dialogs; releases = app updates; upstream = input files missing, late or bad; infra = robot machines and sessions; office = Excel or Office crashes; volume = too much work for the time window; unknown = cause not known or poor logging; custom = something else, described in causeText"
+     },
+     "causeText": {
+      "type": "string",
+      "description": "The failure cause in the user's own words; only used when cause is custom"
+     },
+     "inputText": {
+      "type": "string",
+      "description": "The inputs in the user's own words; only used when input is custom"
+     },
+     "iface": {
+      "type": "string",
+      "enum": [
+       "api",
+       "web",
+       "desktop",
+       "citrix"
+      ]
+     },
+     "apiAvail": {
+      "type": "string",
+      "enum": [
+       "yes",
+       "unsure",
+       "no"
+      ]
+     },
+     "input": {
+      "type": "string",
+      "enum": [
+       "structured",
+       "semi",
+       "unstructured",
+       "scanned",
+       "custom"
+      ]
+     },
+     "rules": {
+      "type": "string",
+      "enum": [
+       "rules",
+       "mostly",
+       "judgment"
+      ]
+     },
+     "build": {
+      "type": "string",
+      "enum": [
+       "framework",
+       "partial",
+       "adhoc"
+      ]
+     },
+     "age": {
+      "type": "string",
+      "enum": [
+       "new",
+       "mid",
+       "old"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "stable",
+       "changing",
+       "retiring"
+      ]
+     },
+     "upkeep": {
+      "type": "number",
+      "description": "Fix and upkeep hours per month"
+     },
+     "fallback": {
+      "type": "number",
+      "description": "Manual minutes per failed run"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_diagnosis",
+   "description": "Returns the diagnosis computed from the bot profile: fragility score and factors, failures and hours lost per year, cost to keep as is, recommended rescue path with components, other paths to consider, fix effort, hours back, payback, migration plan and risks.",
+   "input_schema": {
+    "type": "object",
+    "properties": {}
+   }
+  }
+ ]
+}
