@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prior Auth Intake Agent · Automation Lab</title>
+<meta name="description" content="Demo: an AI agent reads a faxed prior authorization request, sends uncertain fields to a person, checks the payer's criteria and routes the case. Made-up sample data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,600;75..125,800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --sheet:#fff; --line:#d6dce3; --rule:#e7ebef; --ink:#17222e; --muted:#5b6876;
+  --accent:#d9591f; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5;
+  --good:#1c7a4c; --good-soft:#ddf0e5; --warn:#966208; --warn-soft:#f6ebd2; --bad:#b0362c; --bad-soft:#f6dfdc;
+  --paper:#fbfaf6; --paper-ink:#2b2b2b;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141a; --sheet:#161d25; --line:#2a3542; --rule:#212a35; --ink:#e4eaf0; --muted:#93a1b0;
+  --accent:#f0814a; --accent-soft:#3a2216; --blue:#7fb0de; --blue-soft:#1b2a3a;
+  --good:#5ccb8e; --good-soft:#16301f; --warn:#e4b354; --warn-soft:#352a12; --bad:#ef8077; --bad-soft:#3b1d1a;
+  --paper:#1d232b; --paper-ink:#dfe4ea; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px;margin-bottom:22px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+h1{font:800 clamp(34px,5.5vw,54px)/.95 var(--f-display);font-stretch:85%;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--muted);max-width:64ch;margin:10px 0 0;font-size:17px}
+.byline{font:600 12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.byline a{color:inherit}.byline b{color:var(--ink)}
+.edition{display:inline-block;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent);padding:3px 8px;border-radius:3px;margin-bottom:10px}
+.label{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.chip{font:500 14px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:6px 12px;border-radius:4px;cursor:pointer;text-align:left}
+.chip small{display:block;font:500 11px var(--f-mono);color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:var(--sheet);opacity:.75}
+.grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px;align-items:start}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap}
+.sheet-h h2{font:800 19px var(--f-display);font-stretch:90%;margin:0;text-transform:uppercase}
+.fax{background:var(--paper);color:var(--paper-ink);border:1px solid var(--line);border-radius:3px;padding:38px 20px 18px;font:13.5px/1.65 var(--f-mono);white-space:pre-wrap;overflow-x:auto;box-shadow:0 1px 0 var(--line),0 6px 0 -3px var(--sheet),0 7px 0 -3px var(--line);position:relative}
+.fax .stamp{position:absolute;top:12px;right:14px;font:600 11px var(--f-mono);color:var(--bad);border:1.5px solid var(--bad);padding:2px 6px;transform:rotate(4deg);opacity:.8}
+.fax mark{background:none;color:inherit;border-bottom:2px solid var(--good);padding:0 1px;cursor:pointer}
+.fax mark.low{border-bottom-color:var(--warn);background:var(--warn-soft)}
+.fax mark.fixed{border-bottom-color:var(--blue)}
+.fax mark.hl{outline:2px solid var(--accent);outline-offset:1px}
+textarea{width:100%;min-height:260px;font:13.5px/1.6 var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media (max-width:560px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{border:1px solid var(--line);border-radius:4px;padding:7px 8px;font-size:13px;line-height:1.25;background:var(--bg)}
+.step b{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.step.done{border-color:var(--good);background:var(--good-soft)}
+.step.wait{border-color:var(--warn);background:var(--warn-soft)}
+.step.now{border-color:var(--accent);background:var(--accent-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.v{font-family:var(--f-mono);font-size:13px;word-break:break-word}
+.conf{display:flex;align-items:center;gap:6px;font:600 12px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.conf i{display:block;width:42px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.conf i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c)}
+.pill{display:inline-block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.p-good{background:var(--good-soft);color:var(--good)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-bad{background:var(--bad-soft);color:var(--bad)}.p-blue{background:var(--blue-soft);color:var(--blue)}
+.queue{border:2px solid var(--warn);background:var(--warn-soft);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.queue.clear{border-color:var(--good);background:var(--good-soft)}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;background:var(--sheet);border:1px solid var(--line);border-radius:5px;padding:10px}
+.qitem label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.qitem input{font:500 15px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px 9px;width:100%}
+.qitem .why{font-size:13px;color:var(--muted)}
+.btn{font:600 15px var(--f-body);background:var(--accent);color:#fff;border:0;border-radius:5px;padding:9px 15px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.small{font-size:13.5px;padding:7px 11px}
+ul.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px}
+ul.checks li small{display:block;color:var(--muted);font-size:13px}
+.route{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.route h3{font:800 22px var(--f-display);font-stretch:90%;margin:0;text-transform:uppercase}
+.route.r-ready{border-color:var(--good)}.route.r-info{border-color:var(--warn)}.route.r-clinical{border-color:var(--bad)}
+.route p{margin:0;font-size:15px}
+.letter{white-space:pre-wrap;font:13.5px/1.6 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:12px}
+.log{font:12.5px/1.6 var(--f-mono);color:var(--muted);display:flex;flex-direction:column;gap:1px;max-height:220px;overflow:auto}
+.log b{color:var(--ink);font-weight:600}
+.agent{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.alog{display:flex;flex-direction:column;gap:3px}
+.alog div{font:500 12.5px var(--f-mono);color:var(--blue)}
+.ai-out{white-space:pre-wrap;font-size:15.5px;line-height:1.6;margin:0}
+.note{font-size:14px;color:var(--muted);margin:0}
+.note a{color:inherit}
+.how{margin-top:38px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+.how-h{grid-column:1/-1;font:800 26px var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0;border-top:2px solid var(--ink);padding-top:14px}
+.how h3{font:800 16px var(--f-display);font-stretch:90%;text-transform:uppercase;margin:0 0 6px}
+.how p{margin:0;color:var(--muted);font-size:15px}
+.how code{font:500 13px var(--f-mono);color:var(--ink)}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:95ch}
+.foot b{color:var(--ink)}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="edition">Document AI · Human in the loop · Agentic routing</span>
+      <h1>Prior auth <em>intake agent</em></h1>
+      <p class="lede">A faxed prior authorization request comes in. The agent reads it, flags the fields it isn't sure about for a person to check, tests the request against the payer's criteria, and routes it: ready to submit, request missing info, or send to a pharmacist.</p>
+    </div>
+    <div class="byline"><a href="../">← Automation Lab</a><br>AI agent demo<br>Built by <b>Aidan Long</b></div>
+  </header>
+
+  <div class="cases" id="cases" aria-label="Sample requests"></div>
+
+  <div class="grid">
+    <section class="sheet" aria-label="Incoming request">
+      <div class="sheet-h"><h2>1 · Incoming fax</h2><span class="label" id="faxMeta"></span></div>
+      <div id="faxWrap"></div>
+      <p class="note" id="faxNote">Underlined values were extracted. <span class="pill p-warn">amber</span> = low confidence, waiting for a person. Click a value to find it in the table.</p>
+    </section>
+
+    <section class="sheet" aria-live="polite" aria-label="Case work">
+      <div class="sheet-h"><h2>2 · Case</h2><span class="label" id="caseId"></span></div>
+      <div class="steps" id="steps"></div>
+
+      <div id="queue"></div>
+
+      <div>
+        <div class="sheet-h" style="border:0;padding:0 0 6px"><span class="label">Extracted fields</span><span class="label">confidence</span></div>
+        <table><thead><tr><th>Field</th><th>Value</th><th>Conf.</th><th>Status</th></tr></thead><tbody id="fields"></tbody></table>
+      </div>
+
+      <div>
+        <div class="sheet-h" style="border:0;padding:0 0 6px"><span class="label" id="policyName">Payer criteria</span><span class="label">illustrative policy</span></div>
+        <ul class="checks" id="checks"></ul>
+      </div>
+
+      <div id="routeBox"></div>
+
+      <div class="agent">
+        <div class="sheet-h" style="border:0;padding:0"><h2>3 · Agent</h2><span class="label">Claude with tools</span></div>
+        <div class="alog" id="alog"></div>
+        <p class="ai-out" id="aiOut"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="aiBtns">
+          <button class="btn" id="runAgent" type="button">Have the agent work this case</button>
+          <button class="btn ghost" id="stopAgent" type="button" hidden>Stop</button>
+        </div>
+        <p class="note" id="aiNote">Claude reads the fax and the extracted fields, proposes fixes for misreads (a person still confirms them), runs the payer checks, drafts any outreach, and recommends a route. You make the final call.</p>
+      </div>
+
+      <div>
+        <div class="sheet-h" style="border:0;padding:0 0 6px"><span class="label">Audit log</span></div>
+        <div class="log" id="log"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="how">
+    <h2 class="how-h">How it works</h2>
+    <div><h3>Extract, then ask a person</h3><p>Each field comes off the fax with a confidence score. Anything under 85% goes to a validation queue, the same pattern as UiPath Action Center or the Automation Anywhere Validator. Nothing is routed until the queue is empty.</p></div>
+    <div><h3>Check the payer's criteria</h3><p>A rules step tests the request against the payer's policy: diagnosis codes, step therapy, labs and their dates, quantity limits, member ID format and a check-digit test on the prescriber's NPI. Gaps in paperwork and clinical failures are routed differently.</p></div>
+    <div><h3>An agent that recommends</h3><p>Claude gets <code>get_case</code>, <code>propose_correction</code>, <code>run_policy_checks</code>, <code>draft_message</code> and <code>recommend_route</code>. It can't confirm its own fixes or submit anything: a person approves every correction and the final route.</p></div>
+  </section>
+  <footer class="foot">
+    <p><b>Made-up data only.</b> Every patient, member ID, prescriber, payer and policy on this page is invented for the demo. The payer criteria are illustrative, not any real plan's policy. Don't paste real patient information.</p>
+    <p><b>Independent project.</b> Not affiliated with or endorsed by UiPath, Automation Anywhere or any payer. Turnaround times shown are examples, not regulatory guidance.</p>
+  </footer>
+</div>
+
+<script>
+// ---------- field definitions ----------
+const FIELDS = [
+  ["patient","Patient"],["dob","Date of birth"],["member_id","Member ID"],["payer","Payer"],
+  ["drug","Drug"],["strength","Strength / form"],["qty","Quantity"],["days","Days supply"],["dx","Diagnosis (ICD-10)"],
+  ["prescriber","Prescriber"],["specialty","Specialty"],["npi","Prescriber NPI"],
+  ["step_drug","Prior therapy"],["step_start","Prior therapy start"],["step_end","Prior therapy end"],
+  ["lab_name","Lab"],["lab_value","Lab result"],["lab_date","Lab date"],
+  ["request_date","Request date"],["urgent","Expedited request"],["chart_notes","Chart notes attached"],["signature","Prescriber signature"],
+];
+const LABEL = Object.fromEntries(FIELDS);
+const THRESHOLD = 0.85;
+
+// ---------- payer policies (illustrative, invented) ----------
+const POLICIES = {
+  "adalimumab|Northwind Health Plan": {
+    name:"Northwind Health Plan · adalimumab (illustrative)",
+    memberRe:/^NWH\d{9}$/, memberFmt:"NWH + 9 digits",
+    dx:[/^M0[56]\./], dxText:"rheumatoid arthritis (M05.x or M06.x)",
+    step:{drug:/methotrexate/i, minDays:90, text:"methotrexate for at least 90 days"},
+    lab:{name:/quantiferon|tb|tuberculosis/i, maxAgeDays:365, test:v=>/neg/i.test(v), text:"negative TB test within 12 months", pass:"negative"},
+    qtyMax:2, qtyText:"2 pens per 28 days",
+  },
+  "semaglutide|Bluestone Care": {
+    name:"Bluestone Care · semaglutide (illustrative)",
+    memberRe:/^BSC-\d{8}$/, memberFmt:"BSC- + 8 digits",
+    dx:[/^E11\./], dxText:"type 2 diabetes (E11.x)", dxExcludeText:"weight management alone (E66.x) is excluded",
+    step:{drug:/metformin/i, minDays:90, text:"metformin for at least 90 days"},
+    lab:{name:/a1c|hba1c/i, maxAgeDays:90, test:v=>parseFloat(v)>=7, text:"A1c of 7.0% or higher within 90 days", pass:"≥ 7.0%"},
+    qtyMax:1, qtyText:"1 pen per 28 days",
+  },
+};
+
+// ---------- sample cases (all invented) ----------
+const CASES = [
+  { id:"PA-26-10418", name:"Rheumatology, adalimumab", sub:"Clean, one smudged date", received:"Fax · 3 pages · 09:12",
+    doc:`NORTHWIND HEALTH PLAN · PHARMACY PRIOR AUTHORIZATION REQUEST
+Fax to: (555) 010-4400                    Date of request: {request_date}
+
+MEMBER
+  Name: {patient}              DOB: {dob}
+  Member ID: {member_id}        Plan: {payer}
+
+MEDICATION REQUESTED
+  Drug: {drug}   Strength/form: {strength}
+  Quantity: {qty}   Days supply: {days}
+  Diagnosis (ICD-10): {dx}   Rheumatoid arthritis, multiple sites
+
+PRESCRIBER
+  {prescriber}   Specialty: {specialty}
+  NPI: {npi}   Phone: (555) 010-7781
+
+CLINICAL INFORMATION
+  Prior therapy: {step_drug}, 15 mg weekly
+     Start: {step_start}   Stop: {step_end}   Reason: inadequate response
+  {lab_name}: {lab_value}   Collected: {lab_date}
+
+  Expedited review requested? {urgent}
+  Chart notes attached: {chart_notes}
+  Prescriber signature: {signature}`,
+    truth:{lab_date:"2026-09-18"},
+    f:{ patient:["Jordan Rivera",.98], dob:["1979-04-12",.97], member_id:["NWH402918377",.96], payer:["Northwind Health Plan",.99],
+        drug:["adalimumab",.99], strength:["40 mg/0.4 mL pen",.95], qty:["2",.97], days:["28",.98], dx:["M05.79",.94],
+        prescriber:["Dr. Priya Raman",.97], specialty:["Rheumatology",.96], npi:["1452863909",.95],
+        step_drug:["methotrexate",.97], step_start:["2026-03-02",.93], step_end:["2026-10-30",.91],
+        lab_name:["QuantiFERON-TB Gold",.92], lab_value:["Negative",.94], lab_date:["2026-09-16",.62],
+        request_date:["2026-11-30",.97], urgent:["No",.96], chart_notes:["Yes",.95], signature:["Yes",.9] } },
+  { id:"PA-26-10422", name:"Primary care, semaglutide", sub:"Misread NPI, stale lab", received:"Fax · 2 pages · 10:47",
+    doc:`BLUESTONE CARE - MEDICATION PRIOR AUTHORIZATION FORM
+Submitted: {request_date}
+
+Patient name ........ {patient}
+Date of birth ....... {dob}
+Member number ....... {member_id}
+Health plan ......... {payer}
+
+Medication .......... {drug}  {strength}
+Qty / days supply ... {qty} / {days}
+ICD-10 .............. {dx}  (Type 2 diabetes w/ hyperglycemia)
+
+Prescriber .......... {prescriber}, {specialty}
+NPI ................. {npi}
+
+Tried and failed / current therapy:
+  {step_drug} 1000 mg twice daily, started {step_start}, ongoing{step_end}
+Most recent lab:
+  {lab_name} {lab_value} on {lab_date}
+
+Urgent? {urgent}    Office notes enclosed: {chart_notes}
+Signed: {signature}`,
+    truth:{npi:"1329074581"},
+    f:{ patient:["Casey Morgan",.97], dob:["1968-08-03",.96], member_id:["BSC-77310452",.95], payer:["Bluestone Care",.98],
+        drug:["semaglutide",.98], strength:["1 mg/dose pen",.93], qty:["1",.96], days:["28",.97], dx:["E11.65",.95],
+        prescriber:["Dr. Alan Whitfield",.96], specialty:["Internal Medicine",.94], npi:["1329074518",.71],
+        step_drug:["metformin",.97], step_start:["2025-06-10",.94], step_end:["",.9],
+        lab_name:["HbA1c",.95], lab_value:["8.1%",.93], lab_date:["2026-05-14",.9],
+        request_date:["2026-12-01",.97], urgent:["No",.95], chart_notes:["Yes",.93], signature:["Yes",.88] } },
+  { id:"PA-26-10431", name:"Rheumatology, urgent", sub:"Over limit, short trial", received:"Fax · 4 pages · 13:05",
+    doc:`NORTHWIND HEALTH PLAN · PHARMACY PRIOR AUTHORIZATION REQUEST
+Fax to: (555) 010-4400                    Date of request: {request_date}
+                                *** EXPEDITED: {urgent} ***
+MEMBER
+  Name: {patient}              DOB: {dob}
+  Member ID: {member_id}        Plan: {payer}
+
+MEDICATION REQUESTED
+  Drug: {drug}   Strength/form: {strength}
+  Quantity: {qty}   Days supply: {days}   (weekly dosing requested)
+  Diagnosis (ICD-10): {dx}   Rheumatoid arthritis, unspecified
+
+PRESCRIBER
+  {prescriber}   Specialty: {specialty}
+  NPI: {npi}
+
+CLINICAL INFORMATION
+  Prior therapy: {step_drug} 20 mg weekly
+     Start: {step_start}   Stop: {step_end}   Reason: GI intolerance
+  {lab_name}: {lab_value}   Collected: {lab_date}
+  Notes: severe flare, unable to work. Chart notes attached: {chart_notes}
+  Prescriber signature: {signature}`,
+    truth:{},
+    f:{ patient:["Sam Okafor",.97], dob:["1990-11-21",.96], member_id:["NWH518840026",.95], payer:["Northwind Health Plan",.99],
+        drug:["adalimumab",.99], strength:["40 mg/0.4 mL pen",.95], qty:["4",.94], days:["28",.97], dx:["M06.9",.95],
+        prescriber:["Dr. Lena Ortiz",.96], specialty:["Rheumatology",.96], npi:["1983740261",.94],
+        step_drug:["methotrexate",.96], step_start:["2026-07-01",.92], step_end:["2026-09-15",.9],
+        lab_name:["QuantiFERON-TB Gold",.93], lab_value:["Negative",.95], lab_date:["2026-02-10",.91],
+        request_date:["2026-12-02",.97], urgent:["Yes",.95], chart_notes:["Yes",.94], signature:["Yes",.92] } },
+];
+const PASTE_SAMPLE = `Patient: Riley Chen
+DOB: 1985-02-27
+Member ID: NWH300112458
+Plan: Northwind Health Plan
+Drug: adalimumab
+Strength: 40 mg/0.4 mL pen
+Quantity: 2
+Days supply: 28
+Diagnosis: M05.79
+Prescriber: Dr. Maya Brooks
+Specialty: Rheumatology
+NPI: 1452863909
+Prior therapy: methotrexate
+Prior therapy start: 2026-01-05
+Prior therapy end: 2026-06-30
+Lab: QuantiFERON-TB Gold
+Lab result: Negative
+Lab date: 2026-08-01
+Request date: 2026-12-03
+Expedited: No
+Chart notes attached: Yes
+Signature: Yes`;
+
+// ---------- state ----------
+let C=null;   // current case: {id,name,doc,truth,fields:{k:{v,c,status,orig}}, log:[], route:null, agentRoute:null, letter:null, custom}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nowT=()=>new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function log(who,text){ C.log.push([nowT(),who,text]); renderLog(); }
+
+function loadCase(i){
+  const src = CASES[i];
+  C = {idx:i, id:src.id, name:src.name, received:src.received, doc:src.doc, truth:src.truth, custom:false, log:[], route:null, agentRoute:null, letter:null, fields:{}};
+  for (const [k] of FIELDS){ const [v,c]=src.f[k]||["",0]; C.fields[k]={v,c,orig:v,status:c<THRESHOLD?"pending":"auto"}; }
+  log("System",`Fax received (${src.received.split(" · ")[1]}), case ${src.id} opened`);
+  classifyAndExtract();
+  renderAll();
+}
+function loadPaste(){
+  C = {idx:-1, id:"PA-26-"+String(10500+Math.floor(Math.random()*400)), name:"Your request", received:"Pasted text", doc:null, truth:{}, custom:true, log:[], route:null, agentRoute:null, letter:null, fields:{}, raw:PASTE_SAMPLE};
+  parsePaste(); log("System","Pasted request opened, case "+C.id); classifyAndExtract(); renderAll();
+}
+const SYN = {patient:/^(patient( name)?|member name|name)$/, dob:/^(dob|date of birth)$/, member_id:/^(member (id|number)|member #|subscriber id)$/, payer:/^(plan|payer|health plan|insurance)$/,
+  drug:/^(drug|medication)$/, strength:/^(strength|form|strength\/form)$/, qty:/^(qty|quantity)$/, days:/^(days( supply)?)$/, dx:/^(diagnosis|dx|icd-?10)$/,
+  prescriber:/^(prescriber|physician|doctor|provider)$/, specialty:/^specialty$/, npi:/^npi$/, step_drug:/^(prior therapy|previous therapy|tried)$/,
+  step_start:/^(prior therapy start|start)$/, step_end:/^(prior therapy end|stop|end)$/, lab_name:/^lab$/, lab_value:/^(lab result|result)$/, lab_date:/^(lab date|collected)$/,
+  request_date:/^(request date|date of request|submitted)$/, urgent:/^(expedited|urgent)$/, chart_notes:/^(chart notes( attached)?|notes attached)$/, signature:/^(signature|signed)$/};
+function parsePaste(){
+  const got={};
+  for (const line of C.raw.split(/\n/)){ const m=line.match(/^\s*([^:]{2,40}):\s*(.*)$/); if(!m) continue; const lab=m[1].trim().toLowerCase(), val=m[2].trim();
+    for (const [k,re] of Object.entries(SYN)) if (re.test(lab) && got[k]===undefined){ got[k]=val; break; } }
+  for (const [k] of FIELDS){ const v=got[k]??""; const c = v ? .93 : (k==="step_end"?.9:.0); C.fields[k]={v,c,orig:v,status: !v && k!=="step_end" ? "pending" : "auto"}; }
+}
+function policyFor(){ const d=(C.fields.drug.v||"").toLowerCase().trim(), p=(C.fields.payer.v||"").trim();
+  for (const [key,pol] of Object.entries(POLICIES)){ const [pd,pp]=key.split("|"); if (d.includes(pd) && p.toLowerCase()===pp.toLowerCase()) return pol; } return null; }
+function classifyAndExtract(){
+  const pol=policyFor();
+  log("Agent",`Classified as pharmacy prior authorization · ${C.fields.drug.v||"unknown drug"} · ${C.fields.payer.v||"unknown payer"}${pol?"":" (no policy on file)"}`);
+  const n=Object.keys(C.fields).length, low=Object.values(C.fields).filter(f=>f.status==="pending").length;
+  log("Agent",`Extracted ${n} fields, ${low} below ${Math.round(THRESHOLD*100)}% confidence → validation queue`);
+}
+
+// ---------- checks ----------
+const D = s=>{ const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m? new Date(Date.UTC(+m[1],+m[2]-1,+m[3])) : null; };
+const days=(a,b)=>Math.round((b-a)/86400000);
+function npiValid(n){ if(!/^\d{10}$/.test(n)) return false; const s="80840"+n; let t=0; for(let i=0;i<s.length;i++){ let d=+s[s.length-1-i]; if(i%2===1){ d*=2; if(d>9) d-=9; } t+=d; } return t%10===0; }
+function runChecks(){
+  const F=k=>(C.fields[k].v||"").trim(), out=[]; const pol=policyFor(); const req=D(F("request_date"));
+  const add=(id,ok,kind,title,detail)=>out.push({id,ok,kind,title,detail});
+  // administrative completeness
+  for (const k of ["patient","dob","member_id","payer","drug","qty","days","dx","prescriber","npi","request_date"]) if(!F(k)) add("missing_"+k,false,"info",`${LABEL[k]} is missing`,"Needed on every request.");
+  if (F("npi")) add("npi", npiValid(F("npi")), "info", "Prescriber NPI passes the check-digit test", npiValid(F("npi"))?F("npi")+" is a valid NPI format.":F("npi")+" fails the NPI check digit. Likely a misread or typo.");
+  if (!/^yes$/i.test(F("signature"))) add("sig",false,"info","Prescriber signature","No signature found.");
+  if (!/^yes$/i.test(F("chart_notes"))) add("notes",false,"info","Chart notes attached","Payer requires chart notes supporting the request.");
+  if (!pol){ add("policy",false,"clinical","Payer policy on file","No policy for this drug and payer in the demo. A pharmacist reviews it manually."); return {pol,out}; }
+  if (F("member_id")) add("member", pol.memberRe.test(F("member_id")), "info", `Member ID format (${pol.memberFmt})`, pol.memberRe.test(F("member_id"))?"Matches the payer's format.":`"${F("member_id")}" doesn't match. Verify eligibility.`);
+  if (F("dx")){ const ok=pol.dx.some(r=>r.test(F("dx"))); add("dx",ok,"clinical",`Diagnosis is ${pol.dxText}`, ok?`${F("dx")} qualifies.`:`${F("dx")} does not qualify.${pol.dxExcludeText?" Note: "+pol.dxExcludeText+".":""}`); }
+  // step therapy
+  const s0=D(F("step_start")), s1=F("step_end")?D(F("step_end")):req;
+  if (!F("step_drug")||!s0) add("step",false,"info",`Step therapy: ${pol.step.text}`,"Prior therapy or its start date isn't documented.");
+  else if (!pol.step.drug.test(F("step_drug"))) add("step",false,"clinical",`Step therapy: ${pol.step.text}`,`Documented prior therapy is ${F("step_drug")}.`);
+  else { const n=days(s0,s1||req); add("step", n>=pol.step.minDays, "clinical", `Step therapy: ${pol.step.text}`, `${F("step_drug")} for ${n} days${F("step_end")?"":" (ongoing)"}.${n<pol.step.minDays?` Short of ${pol.step.minDays}.`:""}`); }
+  // lab
+  const ld=D(F("lab_date"));
+  if (!F("lab_name")||!F("lab_value")||!ld) add("lab",false,"info",`Lab: ${pol.lab.text}`,"Lab, result or date is missing.");
+  else if (!pol.lab.name.test(F("lab_name"))) add("lab",false,"info",`Lab: ${pol.lab.text}`,`Documented lab is ${F("lab_name")}, not the one required.`);
+  else { const age=req?days(ld,req):0; const fresh=age<=pol.lab.maxAgeDays, val=pol.lab.test(F("lab_value"));
+    if (!val) add("lab",false,"clinical",`Lab: ${pol.lab.text}`,`${F("lab_name")} ${F("lab_value")} doesn't meet ${pol.lab.pass}.`);
+    else add("lab",fresh,"info",`Lab: ${pol.lab.text}`, fresh?`${F("lab_name")} ${F("lab_value")}, ${age} days before the request.`:`${F("lab_name")} ${F("lab_value")} is ${age} days old. Need a result within ${pol.lab.maxAgeDays} days.`); }
+  // quantity
+  const q=+F("qty"), d=+F("days")||28; if (q){ const per28=q*28/d; add("qty", per28<=pol.qtyMax, "clinical", `Quantity limit: ${pol.qtyText}`, `${q} per ${d} days.${per28>pol.qtyMax?" Over the limit: needs a clinical exception.":""}`); }
+  return {pol,out};
+}
+function decideRoute(){
+  const pending=Object.values(C.fields).filter(f=>f.status==="pending"||f.status==="proposed").length;
+  if (pending) return null;
+  const {out}=runChecks(); const info=out.filter(c=>!c.ok&&c.kind==="info"), clin=out.filter(c=>!c.ok&&c.kind==="clinical");
+  const urgent=/^yes$/i.test(C.fields.urgent.v||"");
+  const sla = urgent ? "Expedited: decision due in 24 hours" : "Standard: decision due in 72 hours";
+  if (info.length) return {key:"info", title:"Request info from prescriber", cls:"r-info", why:info.map(c=>c.detail).join(" "), items:info, sla};
+  if (clin.length) return {key:"clinical", title:"Pharmacist clinical review", cls:"r-clinical", why:clin.map(c=>c.detail).join(" "), items:clin, sla};
+  return {key:"ready", title:"Ready to submit", cls:"r-ready", why:"Every criterion is met and every field is confirmed.", items:[], sla};
+}
+
+// ---------- render ----------
+function renderCases(){
+  $("cases").innerHTML = `<span class="label" style="margin-right:4px">Sample requests</span>` + CASES.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="${C&&C.idx===i}">${esc(c.name)}<small>${esc(c.sub)}</small></button>`).join("")
+    + `<button class="chip" data-i="paste" aria-pressed="${!!(C&&C.custom)}">Paste your own<small>labeled lines, made-up data</small></button>`;
+}
+function renderFax(){
+  $("faxMeta").textContent = C.received;
+  if (C.custom){
+    $("faxWrap").innerHTML = `<textarea id="pasteBox" spellcheck="false" aria-label="Request text">${esc(C.raw)}</textarea>`;
+    $("faxNote").textContent = "One field per line as Label: value. The case updates as you type. Use invented details only.";
+    let t=null; $("pasteBox").addEventListener("input",e=>{ C.raw=e.target.value; clearTimeout(t); t=setTimeout(()=>{ parsePaste(); C.route=null; C.agentRoute=null; renderAll(true); },350); });
+    return;
+  }
+  $("faxNote").innerHTML = `Underlined values were extracted. <span class="pill p-warn">amber</span> = low confidence, waiting for a person. Click a value to find it in the table.`;
+  const body = esc(C.doc).replace(/\{(\w+)\}/g,(m,k)=>{ const f=C.fields[k]; if(!f) return m;
+    const shown = C.truth[k] ?? f.orig;   // what is printed on the fax
+    const cls = f.status==="pending"||f.status==="proposed" ? "low" : f.status==="fixed"||f.status==="confirmed" ? "fixed" : "";
+    return shown ? `<mark class="${cls}" data-k="${k}" title="${esc(LABEL[k])}">${esc(shown)}</mark>` : ""; });
+  $("faxWrap").innerHTML = `<div class="fax"><span class="stamp">RECEIVED ${esc(C.received.split(" · ").pop())}</span>${body}</div>`;
+}
+function statusPill(f){ return {auto:'<span class="pill p-good">auto</span>', pending:'<span class="pill p-warn">needs check</span>', proposed:'<span class="pill p-blue">agent fix · confirm</span>', confirmed:'<span class="pill p-good">confirmed</span>', fixed:'<span class="pill p-blue">corrected</span>'}[f.status]; }
+function renderFields(){
+  $("fields").innerHTML = FIELDS.map(([k,l])=>{ const f=C.fields[k]; const pct=Math.round(f.c*100); const col=f.c>=THRESHOLD?"var(--good)":"var(--warn)";
+    return `<tr id="row-${k}"><td>${esc(l)}</td><td class="v">${esc(f.v)||'<span style="color:var(--muted)">—</span>'}</td><td><span class="conf" style="--w:${pct}%;--c:${col}"><i></i>${pct}%</span></td><td>${statusPill(f)}</td></tr>`; }).join("");
+}
+function renderQueue(){
+  const q=FIELDS.filter(([k])=>["pending","proposed"].includes(C.fields[k].status));
+  if (!q.length){ $("queue").innerHTML = `<div class="queue clear"><span class="label">Validation queue</span><span>Empty. Every field is confirmed or above ${Math.round(THRESHOLD*100)}% confidence.</span></div>`; return; }
+  $("queue").innerHTML = `<div class="queue"><div class="sheet-h" style="border:0;padding:0"><span class="label">Validation queue · ${q.length} waiting for a person</span><span class="label">human in the loop</span></div>`+
+    q.map(([k,l])=>{ const f=C.fields[k]; const why = f.status==="proposed" ? `Agent suggests this fix: ${esc(f.reason||"")} Was "${esc(f.orig)}".` : f.v ? `Read as "${esc(f.orig)}" at ${Math.round(f.c*100)}%. Check it against the fax.` : "Not found on the request.";
+      return `<div class="qitem"><label><span class="label">${esc(l)}</span><input data-q="${k}" value="${esc(f.v)}" autocomplete="off"><span class="why">${why}</span></label><button class="btn small" data-confirm="${k}" type="button">Confirm</button></div>`; }).join("") + `</div>`;
+}
+function renderChecks(){
+  const {pol,out}=runChecks(); $("policyName").textContent = pol ? pol.name : "Payer criteria · no policy on file";
+  const pending = Object.values(C.fields).some(f=>["pending","proposed"].includes(f.status));
+  $("checks").innerHTML = out.map(c=>`<li>${c.ok?'<span class="pill p-good">pass</span>':c.kind==="info"?'<span class="pill p-warn">missing</span>':'<span class="pill p-bad">fails</span>'}<span>${esc(c.title)}<small>${esc(c.detail)}</small></span></li>`).join("")
+    + (pending?`<li><span class="pill p-blue">note</span><span>Provisional<small>Results can change once the validation queue is cleared.</small></span></li>`:"");
+}
+function renderSteps(){
+  const pending=Object.values(C.fields).some(f=>["pending","proposed"].includes(f.status));
+  const st=[["Receive","Fax in, case opened","done"],["Classify","PA · "+(C.fields.drug.v||"?"),"done"],["Extract",Object.keys(C.fields).length+" fields","done"],
+    ["Human check", pending?"Waiting on a person":"Cleared", pending?"wait":"done"],["Route", C.route?C.route.title:pending?"Blocked":"Ready to decide", C.route?"done":pending?"":"now"]];
+  $("steps").innerHTML = st.map(([b,t,c])=>`<div class="step ${c}"><b>${b}</b>${esc(t)}</div>`).join("");
+  $("caseId").textContent = C.id;
+}
+function letterFor(r){
+  const F=k=>C.fields[k].v;
+  if (r.key==="info") return `To: ${F("prescriber")||"Prescriber"} (fax on file)
+Re: Prior authorization ${C.id} · ${F("patient")} · DOB ${F("dob")} · ${F("drug")}
+
+We received your request on ${F("request_date")}. To complete the review we need:
+${r.items.map(c=>"  - "+c.title+": "+c.detail).join("\n")}
+
+Please fax the missing items to (555) 010-4400 and reference ${C.id}.
+${r.sla}.`;
+  if (r.key==="clinical") return `Clinical review note · ${C.id}
+Patient: ${F("patient")} · ${F("drug")} ${F("strength")} · qty ${F("qty")}/${F("days")} days · ${F("dx")}
+Criteria not met:
+${r.items.map(c=>"  - "+c.title+": "+c.detail).join("\n")}
+Prescriber notes: see attached chart notes.
+${r.sla}. Pharmacist to approve with exception, approve partial quantity, or deny with rationale.`;
+  return `ePA submission summary · ${C.id}
+${F("patient")} · ${F("member_id")} · ${F("payer")}
+${F("drug")} ${F("strength")}, ${F("qty")} per ${F("days")} days · ${F("dx")}
+All plan criteria documented: step therapy, lab, quantity, diagnosis.
+${r.sla}.`;
+}
+function renderRoute(){
+  const r=decideRoute(); const ag=C.agentRoute;
+  let h="";
+  if (!r){ h=`<div class="route"><span class="label">Route</span><h3>Waiting on the validation queue</h3><p>Confirm the flagged fields above. The case can't be routed until a person has checked them.</p>${ag?`<p><b>Agent recommends:</b> ${esc(ROUTE_NAME[ag.route]||ag.route)}. ${esc(ag.reason)}</p>`:""}</div>`; }
+  else {
+    const agree = ag ? ag.route===r.key : null;
+    h=`<div class="route ${r.cls}"><span class="label">Route · ${esc(r.sla)}</span><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p>
+      ${ag?`<p><b>Agent recommends:</b> ${esc(ROUTE_NAME[ag.route]||ag.route)}${agree?" (agrees with the rules)":" (differs from the rules: a person decides)"}. ${esc(ag.reason)}</p>`:""}
+      <div class="letter">${esc(C.letter||letterFor(r))}</div>
+      ${C.route?`<p><span class="pill p-good">routed</span> ${esc(C.route.title)} at ${esc(C.route.t)}</p>`:`<div><button class="btn" id="doRoute" type="button">Approve and route</button></div>`}</div>`;
+  }
+  $("routeBox").innerHTML=h;
+  const b=$("doRoute"); if(b) b.onclick=()=>{ C.route={...r,t:nowT()}; log("Person",`Approved route: ${r.title}`); renderAll(); };
+}
+const ROUTE_NAME={ready:"Ready to submit", info:"Request info from prescriber", clinical:"Pharmacist clinical review"};
+function renderLog(){ $("log").innerHTML = C.log.map(([t,w,x])=>`<div>${t} · <b>${esc(w)}</b> · ${esc(x)}</div>`).join(""); $("log").scrollTop=1e6; }
+function renderAll(keepFax){ renderCases(); if(!keepFax) renderFax(); else if(!C.custom) renderFax(); renderSteps(); renderQueue(); renderFields(); renderChecks(); renderRoute(); renderLog(); syncAI(); }
+
+// ---------- events ----------
+$("cases").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(!b||busy) return; resetAgent(); b.dataset.i==="paste"?loadPaste():loadCase(+b.dataset.i); });
+$("queue").addEventListener("click",e=>{ const b=e.target.closest("[data-confirm]"); if(!b) return; const k=b.dataset.confirm; const inp=document.querySelector(`[data-q="${k}"]`); const f=C.fields[k]; const v=inp.value.trim();
+  const changed = v!==f.orig; f.v=v; f.status = changed?"fixed":"confirmed"; f.c=1;
+  log("Person", changed?`Corrected ${LABEL[k]}: "${f.orig}" → "${v}"`:`Confirmed ${LABEL[k]}: "${v}"`); C.letter=null; renderAll(true); });
+$("faxWrap").addEventListener("click",e=>{ const m=e.target.closest("mark[data-k]"); if(!m) return; const row=$("row-"+m.dataset.k); if(row){ row.scrollIntoView({block:"center",behavior:"smooth"}); row.style.background="var(--accent-soft)"; setTimeout(()=>row.style.background="",1400);} });
+
+// ---------- Claude agent (through the Automation Lab proxy) ----------
+const PROXY_URL = "https://swb-advisor.aidan-rs-long.workers.dev";
+const APP = "prior-auth";
+let busy=false, ctl=null;
+const alog=t=>{ const d=document.createElement("div"); d.textContent="› "+t; $("alog").appendChild(d); };
+function caseView(){ return { case_id:C.id, document_text: C.custom ? C.raw : C.doc.replace(/\{(\w+)\}/g,(m,k)=>C.truth[k] ?? C.fields[k]?.orig ?? ""),
+  fields:Object.fromEntries(FIELDS.map(([k])=>[k,{label:LABEL[k], value:C.fields[k].v, confidence:+C.fields[k].c.toFixed(2), status:C.fields[k].status}])),
+  confidence_threshold:THRESHOLD, policy:(policyFor()||{}).name||null }; }
+const TOOLS = {
+  get_case(){ alog("Read the case"); return caseView(); },
+  propose_correction({field, value, evidence}){ const f=C.fields[field]; if(!f) return {error:"Unknown field "+field};
+    if (f.status==="confirmed"||f.status==="fixed") return {error:"A person already confirmed this field."};
+    f.v=String(value??"").slice(0,80); f.status="proposed"; f.reason=String(evidence||"").slice(0,200); C.letter=null;
+    log("Agent",`Proposed fix for ${LABEL[field]}: "${f.orig}" → "${f.v}" (needs a person)`); alog(`Proposed a fix: ${LABEL[field]}`); renderAll(true);
+    return {ok:true, note:"Added to the validation queue. A person must confirm it."}; },
+  run_policy_checks(){ alog("Ran the payer checks"); const {pol,out}=runChecks(); const pending=FIELDS.filter(([k])=>["pending","proposed"].includes(C.fields[k].status)).map(([k])=>k);
+    return {policy:pol?pol.name:null, provisional:pending.length>0, fields_awaiting_person:pending, checks:out.map(c=>({check:c.title, result:c.ok?"pass":c.kind==="info"?"missing_or_invalid":"fails_clinical", detail:c.detail}))}; },
+  draft_message({to, body}){ C.letter = `To: ${String(to||"").slice(0,80)}\n\n${String(body||"").slice(0,2000)}`; log("Agent","Drafted outreach"); alog("Drafted a message"); renderRoute(); return {ok:true}; },
+  recommend_route({route, reason}){ if(!ROUTE_NAME[route]) return {error:"route must be ready, info or clinical"}; C.agentRoute={route, reason:String(reason||"").slice(0,300)};
+    log("Agent",`Recommends: ${ROUTE_NAME[route]}`); alog("Recommended a route"); renderRoute(); return {ok:true, note:"A person approves the final route."}; },
+};
+async function callProxy(messages, signal){
+  let r, j; try { r = await fetch(PROXY_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app:APP,messages}),signal}); }
+  catch(e){ throw {code: e&&e.name==="AbortError"?"cancelled":"upstream_error"}; }
+  try { j = await r.json(); } catch { j={}; }
+  if (!r.ok || !Array.isArray(j.content)) throw {code:j.code||"upstream_error"};
+  return j;
+}
+const ERR={daily_limit:"You've hit today's limit for agent runs. The rules-based routing above still works.", budget:"The agent is paused for this month. The rules-based routing above still works.", rate_limited:"Too many requests right now. Try again in a minute.", forbidden:"The agent only runs on this site.", too_long:"That case is too long for the agent.", upstream_error:"The connection dropped. Try again."};
+async function runAgent(){
+  if (busy) return; busy=true; syncAI(); $("stopAgent").hidden=false; $("alog").innerHTML=""; $("aiOut").textContent=""; ctl=new AbortController();
+  const status=document.createElement("div"); status.textContent="› Working…"; $("alog").appendChild(status);
+  log("Agent","Started working the case");
+  const msgs=[{role:"user", content:`Work case ${C.id}.`}];
+  try{
+    for (let step=0; step<10; step++){
+      const j = await callProxy(msgs, ctl.signal); msgs.push({role:"assistant", content:j.content});
+      const text=j.content.filter(b=>b.type==="text").map(b=>b.text).join(""); if (text) $("aiOut").textContent=text;
+      const uses=j.content.filter(b=>b.type==="tool_use");
+      if (j.stop_reason!=="tool_use"||!uses.length) break;
+      msgs.push({role:"user", content: uses.map(u=>{ let out; try { out = TOOLS[u.name] ? TOOLS[u.name](u.input||{}) : {error:"Unknown tool"}; } catch(e){ out={error:String(e)}; } return {type:"tool_result", tool_use_id:u.id, content:JSON.stringify(out)}; })});
+    }
+    status.remove(); log("Agent","Finished");
+  }catch(e){ status.textContent = e.code==="cancelled" ? "› Stopped." : "› "+(ERR[e.code]||ERR.upstream_error); }
+  finally{ busy=false; $("stopAgent").hidden=true; syncAI(); }
+}
+function resetAgent(){ $("alog").innerHTML=""; $("aiOut").textContent=""; }
+function syncAI(){ $("runAgent").disabled = busy || !!(C&&C.route); }
+$("runAgent").onclick=runAgent; $("stopAgent").onclick=()=>ctl&&ctl.abort();
+
+// ---------- boot ----------
+loadCase(0);
+</script>
+</body>
+</html>

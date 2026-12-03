@@ -837,7 +837,7 @@ async function proxySample(input, opts={}){
   const msgs = input.map((m,i)=>({role:m.role, content: i===0 && typeof m.content==="string" && m.content.startsWith(RULES) ? (m.content.slice(RULES.length).trim() || "Review the task.") : m.content}));
   for (let step=0; step<8; step++){
     let r, j;
-    try { r = await fetch(PROXY_URL, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({messages:msgs}), signal:opts.signal}); }
+    try { r = await fetch(PROXY_URL, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({app:"swb", messages:msgs}), signal:opts.signal}); }
     catch(e){ throw {code: e && e.name==="AbortError" ? "cancelled" : "upstream_error"}; }
     try { j = await r.json(); } catch { j = {}; }
     if (!r.ok || !Array.isArray(j.content)) throw {code: j.code || "upstream_error"};
