@@ -102,6 +102,48 @@ ul.finds code{font:500 12.5px var(--f-mono)}
 .foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
 .foot p{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:95ch}
 .foot b{color:var(--ink)}
+.case-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.case-g{min-width:150px}
+@media (max-width:700px){.case-g{min-width:0;width:100%}}
+.cases{flex-direction:column;align-items:stretch}
+.read{display:flex;gap:8px;align-items:baseline;color:var(--ink)}
+.anchor-box{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.anchor-box.want{border:2px solid var(--accent);background:var(--accent-soft)}
+.anchor-box input{font:500 14px var(--f-mono);color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
+.rx.want{border:2px dashed var(--accent)}
+.rx.anch{border:2px solid var(--good)}
+.rx-h.sub{border-top:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);background:var(--sheet);color:var(--muted);padding:4px 8px;border-radius:3px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.screens{grid-template-columns:minmax(0,1fr)}}
+.scr{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--code);display:flex;flex-direction:column;min-width:0}
+.scr-bar{display:flex;align-items:center;gap:5px;padding:6px 8px;background:var(--rule);font:500 11px var(--f-mono);color:var(--muted);min-width:0}
+.scr-bar i{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+.scr-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px}
+.scr-body{padding:12px 10px;display:flex;flex-direction:column;gap:12px;flex:1}
+.scr-banner{font:600 10.5px var(--f-mono);background:var(--warn-soft);color:var(--warn);padding:5px 7px;border-radius:3px}
+.ctl-row{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.ctl-lab{font-size:12.5px;color:var(--muted);padding:1px 4px;border-radius:3px;min-width:0}
+.ctl-lab.anc{outline:2px solid var(--blue);color:var(--blue);font-weight:600}
+.ctl{position:relative;font:600 13px var(--f-body);border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:4px;padding:4px 10px;max-width:100%;overflow-wrap:anywhere}
+.ctl.input{min-width:120px;font-weight:400;color:var(--muted);border-radius:3px}
+.ctl.link{border-color:transparent;background:none;text-decoration:underline;color:var(--blue)}
+.ctl.cell{border-radius:0;font:500 12.5px var(--f-mono);min-width:120px}
+.ctl.ghost{color:var(--muted);border-style:dashed}
+.grid-col{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ctl-lab.th{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.ctl.is-target::after{content:"target";position:absolute;top:-8px;right:-6px;font:600 8.5px/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;background:var(--ink);color:var(--sheet);padding:0 3px;border-radius:2px}
+.ctl.hit-ok{outline:3px solid var(--good);outline-offset:1px}
+.ctl.hit-bad{outline:3px solid var(--bad);outline-offset:1px}
+.ctl.hit-amb{outline:3px solid var(--warn);outline-offset:1px}
+.ctl-meta{font:500 10.5px var(--f-mono);color:var(--muted);flex-basis:100%;overflow-wrap:anywhere}
+.scr-cap{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--line);font:600 11.5px var(--f-mono);background:var(--sheet)}
+.legend{font-size:13px;margin-top:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px;border:3px solid}
+.sw:first-child{margin-left:0}
+.sw.ok{border-color:var(--good)}.sw.bad{border-color:var(--bad)}.sw.amb{border-color:var(--warn)}.sw.anc{border-color:var(--blue)}
 *:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 </style>
@@ -125,8 +167,14 @@ ul.finds code{font:500 12.5px var(--f-mono)}
       <p class="target" id="target"></p>
       <div>
         <textarea id="src" spellcheck="false" aria-label="Selector or object properties"></textarea>
-        <p class="note" id="srcNote">Edit it or paste your own. A UiPath selector starts with <code>&lt;</code>; Automation Anywhere properties go one per line as <code>Property: value</code>.</p>
+        <p class="note" id="srcNote">Edit it or paste your own: a UiPath selector, a Modern or Classic activity copied out of Studio (it reads the XAML), the error message the robot threw, or Automation Anywhere properties one per line as <code>Property: value</code>.</p>
+        <p class="note read" id="srcRead" hidden></p>
         <p class="err" id="srcErr" hidden></p>
+      </div>
+      <div class="anchor-box" id="anchorBox">
+        <label class="label" for="anchorIn">Nearby label that never changes</label>
+        <input id="anchorIn" type="text" placeholder="e.g. Invoice total" autocomplete="off" spellcheck="false" maxlength="60">
+        <p class="note" id="anchorNote"></p>
       </div>
       <div id="attrWrap">
         <div class="sub-h"><span class="label">Attribute by attribute</span><span class="label">captured → prescribed</span></div>
@@ -150,6 +198,11 @@ ul.finds code{font:500 12.5px var(--f-mono)}
       <div>
         <div class="sub-h"><span class="label">Test runs</span><span class="label">found the right element?</span></div>
         <table class="tests"><thead id="testsH"></thead><tbody id="tests"></tbody></table>
+      </div>
+      <div>
+        <div class="sub-h"><span class="label">The four test screens · show</span><div class="seg" id="scrSel" role="group" aria-label="Which selector to show"></div></div>
+        <div class="screens" id="screens"></div>
+        <p class="note legend"><span class="sw ok"></span>found the target <span class="sw bad"></span>grabbed the look-alike <span class="sw amb"></span>matched more than one <span class="sw anc"></span>anchor it used. No outline means it found nothing. The grey text under each element is what drifted.</p>
       </div>
 
       <div class="agent">
@@ -181,21 +234,33 @@ ul.finds code{font:500 12.5px var(--f-mono)}
 <script>
 // ---------- samples (all invented) ----------
 const SAMPLES = [
-  { name:"Vendor portal button", sub:"UiPath · web", target:"the <b>Submit invoice</b> button on a vendor portal's invoice page.",
+  { group:"UiPath", name:"Vendor portal button", sub:"web · generated ID", target:"the <b>Submit invoice</b> button on a vendor portal's invoice page.",
     text:`<html app='chrome.exe' title='Invoice #48213 - Vendor Portal' />
 <webctrl id='ctl00_MainContent_btnSubmit_8f3a2' tag='BUTTON' class='btn btn-primary is-focused' aaname='Submit invoice' idx='14' />`,
-    decoy:{aaname:"Save draft", id:"ctl00_MainContent_btnSave_8f3a2", class:"btn btn-secondary"}, decoyName:"Save draft button", anchor:"the “Invoice total” label above it" },
-  { name:"Claims app button", sub:"UiPath · desktop", target:"the <b>Approve</b> button in a WinForms claims app.",
+    decoy:{aaname:"Save draft", id:"ctl00_MainContent_btnSave_8f3a2", class:"btn btn-secondary"}, decoyName:"Save draft button", anchor:"the “Invoice total” label above it", anchorLabel:"Invoice total", decoyLabel:"Draft notes" },
+  { group:"UiPath", name:"Claims app button", sub:"WinForms desktop", target:"the <b>Approve</b> button in a WinForms claims app.",
     text:`<wnd app='claimsdesk.exe' title='ClaimsDesk - Claim 2026-114582 [jsmith]' />
 <wnd ctrlname='pnlActions' />
 <wnd cls='WindowsForms10.BUTTON.app.0.141b42a_r9_ad1' aaname='Approve' idx='2' />`,
-    decoy:{aaname:"Reject"}, decoyName:"Reject button", anchor:"the “Decision” group label" },
-  { name:"Order grid cell", sub:"UiPath · web table", target:"the order-number cell for <b>one order</b> in a sortable grid.",
+    decoy:{aaname:"Reject"}, decoyName:"Reject button", anchor:"the “Decision” group label", anchorLabel:"Decision", decoyLabel:"Decision" },
+  { group:"UiPath", name:"Order grid cell", sub:"web table · one record", target:"the order-number cell for <b>one order</b> in a sortable grid.",
     text:`<html app='msedge.exe' title='Open Orders (37) - OrderHub' />
 <webctrl tag='TABLE' id='ordersGrid' />
 <webctrl tag='TD' tableRow='7' tableCol='2' innertext='SO-104772' />`,
-    decoy:{innertext:"SO-104785"}, decoyName:"another order's cell", varName:"OrderNumber", anchor:"the “Order #” column header" },
-  { name:"Member portal button", sub:"Automation Anywhere · web", target:"the <b>Submit claim</b> button on a member portal, captured with the Recorder.",
+    decoy:{innertext:"SO-104785"}, decoyName:"another order's cell", varName:"OrderNumber", anchor:"the “Order #” column header", anchorLabel:"Order #", decoyLabel:"Order #" },
+  { group:"UiPath", name:"Excel ribbon button", sub:"UIA desktop · file name", target:"the <b>Save</b> button on Excel's Quick Access Toolbar.",
+    text:`<uia app='excel.exe' cls='XLMAIN' title='Q3 Forecast 2026-11-30.xlsx - Excel' />
+<uia cls='NetUIRibbonButton' name='Save' role='button' idx='3' />`,
+    decoy:{name:"Undo"}, decoyName:"Undo button", anchor:"the Quick Access Toolbar", anchorLabel:"Quick Access Toolbar", decoyLabel:"Quick Access Toolbar" },
+  { group:"UiPath", name:"SAP GUI field", sub:"SAP · scripting ID", target:"the <b>Postal code</b> field on SAP's Change Customer screen.",
+    text:`<wnd app='saplogon.exe' cls='SAP_FRONTEND_SESSION' title='Change Customer 100234: General Data' />
+<sap id='usr/subADDRESS:SAPLSZA1:0300/ctxtADDR1_DATA-POST_CODE1' />`,
+    decoy:{id:"usr/subADDRESS:SAPLSZA1:0300/txtADDR1_DATA-CITY1"}, decoyName:"City field", anchor:"the “Postal code” label", anchorLabel:"Postal code", decoyLabel:"City" },
+  { group:"UiPath", name:"Salesforce input", sub:"Lightning · generated ID", target:"the <b>Opportunity Name</b> field on a Salesforce Lightning form.",
+    text:`<html app='chrome.exe' title='New Opportunity | Salesforce' />
+<webctrl id='input-387' tag='INPUT' class='slds-input' aaname='Opportunity Name' idx='2' />`,
+    decoy:{id:"input-391", aaname:"Next Step"}, decoyName:"Next Step field", anchor:"the “Opportunity Name” label", anchorLabel:"Opportunity Name", decoyLabel:"Next Step" },
+  { group:"Automation Anywhere", name:"Member portal button", sub:"Recorder · generated ID", target:"the <b>Submit claim</b> button on a member portal, captured with the Recorder.",
     text:`Window title: Claim #77120 - Member Portal - Google Chrome
 HTML Tag: BUTTON
 HTML ID: j_idt45:submitBtn
@@ -204,7 +269,26 @@ HTML Class: btn btn-primary ng-star-inserted
 HTML InnerText: Submit claim
 DOMXPath: /html/body/div[3]/div[2]/form/div[7]/button[2]
 Path: //*[@id='j_idt45:submitBtn']`,
-    decoy:{"HTML InnerText":"Cancel","HTML ID":"j_idt45:cancelBtn","HTML Name":"j_idt45:cancelBtn","HTML Class":"btn btn-link ng-star-inserted"}, decoyName:"Cancel button", anchor:"the “Claim summary” heading" },
+    decoy:{"HTML InnerText":"Cancel","HTML ID":"j_idt45:cancelBtn","HTML Name":"j_idt45:cancelBtn","HTML Class":"btn btn-link ng-star-inserted"}, decoyName:"Cancel button", anchor:"the “Claim summary” heading", anchorLabel:"Claim summary", decoyLabel:"Claim summary" },
+  { group:"Automation Anywhere", name:"Password field, no label", sub:"Recorder · needs an anchor", target:"the <b>New password</b> box on a change-password page. The page has a look-alike <b>Confirm password</b> box.",
+    text:`Window title: Change password - Payroll Portal - Google Chrome
+HTML Tag: INPUT
+HTML Type: password
+HTML ID: mat-input-2
+HTML Class: form-control ng-untouched ng-pristine
+DOMXPath: /html/body/app-root/div/form/div[2]/input
+Path: //*[@id='mat-input-2']`,
+    decoy:{"HTML ID":"mat-input-3"}, decoyName:"Confirm password box", anchor:"the “New password” label", anchorLabel:"New password", decoyLabel:"Confirm password" },
+  { group:"Pasted from Studio", name:"Modern activity XAML", sub:"copied Click activity", target:"the <b>Approve</b> button on an expense report, pasted as a Modern Click activity copied out of Studio.",
+    text:`<uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click 'Approve'" MouseButton="Left" InteractionMode="Simulate">
+  <uix:NClick.Target>
+    <uix:TargetAnchorable ElementType="Button" FullSelectorArgument="&lt;webctrl id='mat-button-1842' tag='BUTTON' class='mat-raised-button cdk-focused cdk-mouse-focused' aaname='Approve' idx='3' /&gt;" FuzzySelectorArgument="&lt;webctrl tag='BUTTON' aaname='Approve' /&gt;" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Expense report ER-20931 - ExpenseHub' /&gt;" SearchSteps="Selector, FuzzySelector" />
+  </uix:NClick.Target>
+</uix:NClick>`,
+    decoy:{id:"mat-button-1843", aaname:"Reject"}, decoyName:"Reject button", anchor:"the “Report total” label", anchorLabel:"Report total", decoyLabel:"Report total" },
+  { group:"Pasted from Studio", name:"Runtime error", sub:"Classic · selector not found", target:"the <b>Download</b> button in a WPF statements app, pasted straight from the error the robot threw.",
+    text:`Click 'Download': Cannot find the UI element corresponding to this selector: <wnd app='erpclient.exe' cls='HwndWrapper[ErpClient;;4f1c2a7e-9b3d-4e1a-8c55-2d7e6f0a1b93]' title='Statement - Acct 55120-08 - ERP Client' /><ctrl automationid='btnDownload' name='Download' role='push button' idx='4' />`,
+    decoy:{automationid:"btnPrint", name:"Print"}, decoyName:"Print button", anchor:"the “Export” group label", anchorLabel:"Export", decoyLabel:"Export" },
 ];
 const PASTE_SAMPLE = `<html app='chrome.exe' title='Dashboard - 14 tasks due - WorkQueue' />
 <webctrl tag='A' class='nav-link active css-1q2w3e' innertext='Reports' idx='5' />`;
@@ -220,8 +304,70 @@ const mk=(t,a)=>{ const n={t,a:{...a},l:{}}; for(const k in n.a) n.l[lc(k)]=n.a[
 const clone=nodes=>nodes.map(n=>mk(n.t,n.a));
 const SPECIAL=/^(matching|fuzzylevel|omit):/i;
 
+// ---------- read what was pasted: bare selector, Studio XAML or an error message ----------
+const UINODE=/<\s*(html|webctrl|wnd|ctrl|uia|java|sap|wpf|wpfctrl|winctrl|pdf)\b/i;
+const decodeEnt=s=>String(s).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#x?(?:A|10|D|13);/gi,"\n").replace(/&amp;/g,"&");
+// VB/C# expression around a selector: ["<webctrl aaname='" + strName + "' />"] -> <webctrl aaname='{{strName}}' />
+function fromExpr(v){
+  let s=String(v).trim(); if (/^\[[\s\S]*\]$/.test(s)) s=s.slice(1,-1).trim();
+  if (/^\$?"/.test(s) && /"$/.test(s)){
+    const interp=s.startsWith('$"'); s=s.replace(/^\$?"/,"").replace(/"$/,"");
+    s=s.replace(/"\s*[+&]\s*([A-Za-z_][\w.]*(?:\([^)]*\))?(?:\.ToString(?:\(\))?)?)\s*[+&]\s*"/g,(m,n)=>`{{${n.replace(/\.ToString(\(\))?$/,"").replace(/\W+/g,"_").replace(/^_|_$/g,"")}}}`);
+    s=s.replace(/"\s*[+&]\s*([A-Za-z_][\w.]*)\s*$/,(m,n)=>`{{${n.replace(/\W+/g,"_")}}}`);
+    if (interp) s=s.replace(/(?<!\{)\{([A-Za-z_][\w.]*)\}(?!\})/g,(m,n)=>`{{${n.replace(/\W+/g,"_")}}}`);
+    s=s.replace(/""/g,'"');
+  }
+  return s;
+}
+const lastText=sel=>{ const m=[...String(sel).matchAll(/\b(aaname|innertext|name|visibleinnertext|text)\s*=\s*'([^'*?{]{2,60})'/gi)]; return m.length?m[m.length-1][2].trim():""; };
+const hasTopNode=sel=>/^\s*<\s*(html|wnd|uia|java)\b[^>]*\bapp\s*=/i.test(sel);
+function extract(raw){
+  const t=String(raw||"").trim(), out={kind:"selector", text:t, fuzzy:null, anchors:[], notes:[]};
+  if (!t) return out;
+  const xaml=/SelectorArgument\s*=|<\s*uix?:|Target\.Selector|TargetAnchorable|x:TypeArguments/.test(t);
+  const encoded=!xaml && /&lt;\s*[\w-]+[\s/]/.test(t) && !UINODE.test(t);
+  if (xaml){
+    const attrs=[]; let m; const re=/\b([A-Za-z][\w.]*)\s*=\s*"([^"]*)"/g;
+    while((m=re.exec(t))) attrs.push({k:m[1], v:fromExpr(decodeEnt(m[2])), at:m.index});
+    const anchorsAt=[...t.matchAll(/<\s*[\w:]+\.Anchors\s*>([\s\S]*?)<\s*\/\s*[\w:]+\.Anchors\s*>/g)].map(x=>[x.index,x.index+x[0].length]);
+    const inAnchor=a=>anchorsAt.some(([s,e])=>a.at>s&&a.at<e);
+    const full=attrs.filter(a=>a.k==="FullSelectorArgument");
+    const tgt=full.find(a=>!inAnchor(a));
+    const scope=attrs.find(a=>a.k==="ScopeSelectorArgument"&&!inAnchor(a));
+    const fuzzy=attrs.find(a=>a.k==="FuzzySelectorArgument"&&!inAnchor(a));
+    const steps=attrs.find(a=>a.k==="SearchSteps");
+    let sel=tgt&&tgt.v;
+    if (!sel){ // Classic: Target Selector="..." or <ui:Target.Selector><InArgument>...</InArgument>
+      const cl=attrs.find(a=>a.k==="Selector" && UINODE.test(a.v)); if (cl) sel=cl.v;
+      const ia=t.match(/Target\.Selector\s*>\s*<\s*InArgument[^>]*>([\s\S]*?)<\s*\/\s*InArgument\s*>/); if (!sel && ia) sel=fromExpr(decodeEnt(ia[1]));
+      out.kind="classic"; out.notes.push("Read a Classic activity's target selector.");
+    } else {
+      out.kind="modern";
+      out.notes.push("Read a Modern activity: strict selector"+(scope?", the window it runs in":"")+(fuzzy?", the fuzzy selector":"")+(full.length>1?` and ${full.length-1} anchor${full.length>2?"s":""}`:"")+".");
+      if (steps) out.notes.push(`Search steps: ${steps.v}.`);
+    }
+    if (!sel){ out.kind="xaml-empty"; out.text=""; return out; }
+    const app=attrs.find(a=>a.k==="Selector" && /TargetApp|BrowserTarget|ApplicationCard/.test(t.slice(Math.max(0,a.at-200),a.at)) && hasTopNode(a.v));
+    const sc = scope ? scope.v : app ? app.v : null;
+    if (sc && !hasTopNode(sel)) sel=sc.trim()+"\n"+sel.trim();
+    out.text=sel.trim(); out.fuzzy=fuzzy?((sc&&!hasTopNode(fuzzy.v)?sc.trim()+"\n":"")+fuzzy.v.trim()):null;
+    out.anchors=full.filter(inAnchor).map(a=>a.v.trim());
+    return out;
+  }
+  if (encoded){ out.text=decodeEnt(t); out.notes.push("Decoded an escaped selector (&lt; … &gt;)."); }
+  if (UINODE.test(out.text) && !/^\s*</.test(out.text)){
+    const first=out.text.search(UINODE);
+    const before=out.text.slice(0,first);
+    out.kind="error";
+    const why = /more than one|multiple (ui )?elements/i.test(before) ? "the selector matched more than one element" : /cannot find|could not find|not found|selectornotfound|ui element is invalid|no longer valid/i.test(before) ? "the selector found nothing at run time" : "pasted from a log or message";
+    out.notes.push(`Read the selector out of an error message: ${why}.`);
+    out.text=out.text.slice(first).replace(/\/>\s*(?=<)/g,"/>\n").replace(/(\/>)[^<]*$/,"$1").trim();
+  }
+  return out;
+}
+
 // ---------- parse / serialize ----------
-function detect(raw){ return raw.trim().startsWith("<") ? "ui" : "aa"; }
+function detect(raw){ const t=String(raw).trim(); return t.startsWith("<") || UINODE.test(t) ? "ui" : "aa"; }
 function parse(raw, plat){
   if (plat==="ui"){
     const out=[], re=/<\s*([\w-]+)((?:\s+[\w:-]+\s*=\s*(?:'[^']*'|"[^"]*"))*)\s*\/?\s*>/g; let m;
@@ -243,9 +389,10 @@ function serialize(nodes, plat){
 }
 
 // ---------- rules ----------
-const VOL_CLASS=/^(ng-(star-inserted|touched|untouched|pristine|dirty|valid|invalid|tns-[\w-]+)|active|selected|current|focus(ed)?|hover(ed)?|disabled|open|show|showing|collapsed|expanded|is-[\w-]+|has-[\w-]+|(css|sc|jsx|emotion|makeStyles)-[\w-]+|_[A-Za-z0-9]{5,}|[\w-]*\d{3,}[\w-]*)$/i;
+const VOL_CLASS=/^(cdk-([\w-]+-)?focused|mat-(focused|selected|active)|focus-visible|ng-(star-inserted|touched|untouched|pristine|dirty|valid|invalid|tns-[\w-]+)|active|selected|current|focus(ed)?|hover(ed)?|disabled|open|show|showing|collapsed|expanded|is-[\w-]+|has-[\w-]+|(css|sc|jsx|emotion|makeStyles)-[\w-]+|_[A-Za-z0-9]{5,}|[\w-]*\d{3,}[\w-]*)$/i;
 const DESKTOP=/^(wnd|ctrl|uia|java|sap|wpf)$/i;
-function cat(k,v){ k=lc(k);
+function cat(k,v,t){ k=lc(k);
+  if (t && /^sap$/i.test(t) && k==="id") return "sapid";
   if (/^(idx|index|ordinal)$/.test(k)) return "pos";
   if (/^(tablerow|rowname)$/.test(k)) return "row";
   if (/^(tablecol|colname)$/.test(k)) return "col";
@@ -254,7 +401,7 @@ function cat(k,v){ k=lc(k);
   if (k==="css-selector") return "css";
   if (/^(class|cls|html class)$/.test(k)) return "class";
   if (/^(title|window title)$/.test(k)) return "title";
-  if (k==="name") return /\s/.test(v)?"text":"id";
+  if (k==="name") return /\s/.test(v)||(t&&DESKTOP.test(t))?"text":"id";
   if (/^(aaname|innertext|html innertext|text|visibleinnertext|html value|aria-label)$/.test(k)) return "text";
   if (/^(id|parentid|ctrlid|automationid|html id|html name|ctrlname|data-testid|parentname)$/.test(k)) return "id";
   if (/^(href|src|html href|url)$/.test(k)) return "url";
@@ -264,12 +411,13 @@ function cat(k,v){ k=lc(k);
 function collapse(s){ let p; do{ p=s; s=s.replace(/\*[^A-Za-z0-9*]{0,3}\*/g,"*"); }while(s!==p); return s.replace(/\*[^A-Za-z0-9*]{1,3}$/,"*"); }
 function wildId(v){
   let s=v.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi,"*").replace(/j_idt\d+/gi,"*")
+    .replace(/(^|[^A-Za-z0-9])(ember|ext-gen|ext-comp|gwt-uid-?|ui-id-|cdk-[a-z-]+-|mat-[a-z-]+-|react-select-|ng-tns-c|input-|radix-|headlessui-[a-z-]+-)(\d+)/gi,"$1$2*").replace(/:r[0-9a-z]{1,3}:/g,":r*:")
     .replace(/^(WindowsForms10\.[\w]+\.app)\.\S+$/i,"$1.*").replace(/^HwndWrapper\[[^\]]*\]$/i,"HwndWrapper[*]");
   s=s.split(/([_\-:.\s\/]+)/).map(t=> t==="*"?t : /^(?=.*\d)(?=.*[a-f])[0-9a-f]{5,}$/i.test(t)?"*" : /^(ember|ext-gen|ext-comp|gwt-uid|ui-id|cdk|mat-input|mat-select|react-select|ng-tns-c)\d/i.test(t)?t.replace(/\d+$/,"*") : t.replace(/\d{3,}/g,"*")).join("");
   return /WindowsForms10|HwndWrapper/.test(s)?s:collapse(s);
 }
 function wildText(v){
-  const s=v.replace(/\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b/g,"*").replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,"*")
+  const s=v.replace(/^[^|<>"]*?\.(xlsx|xlsm|xlsb|xls|csv|docx|doc|pdf|pptx|txt|xml|json)\b/gi,"*").replace(/\b(Book|Document|Presentation)\d+\b/g,"*").replace(/\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b/g,"*").replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,"*")
     .replace(/\b\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\b/gi,"*").replace(/[$€£]\s?\d[\d,]*(?:\.\d+)?/g,"*")
     .replace(/\[[^\]\n]{1,40}\]/g,"[*]").replace(/\(\d+\)/g,"(*)").replace(/\d[\d,.\-\/]*\d/g,"*");
   return collapse(s);
@@ -292,7 +440,8 @@ function diagnose(nodes, plat, varName){
       fx[key]={action:"keep",value:v};
       if (hasVar(v)){ add("good","Driven by data",`<code>${esc(k)}</code> takes its value from a variable, so it follows the record.`); continue; }
       if (v==="*"){ add("low","Matches anything",`<code>${esc(k)}='*'</code> adds nothing. Drop it or keep a literal part.`,"drop"); continue; }
-      const c=cat(k,v);
+      const c=cat(k,v,n.t);
+      if (c==="sapid"){ if (/\[\d+\]/.test(v.replace(/^wnd\[\d+\]\//,""))) add("med","Index in the SAP ID",`<code>${esc(v)}</code> has a row or tab index in it. Check it in the SAP Scripting Tracker before relying on it.`); else if (ni===last) add("good","SAP scripting ID",`<code>${esc(k)}='${esc(v)}'</code> comes from SAP GUI Scripting and stays the same across sessions. Keep it.`); continue; }
       if (c==="pos"){ add("high","Position index",`<code>${esc(k)}='${esc(v)}'</code> means “the ${esc(v)}th match”. Add or remove one element above it and the bot clicks the wrong thing or nothing.`,"drop"); continue; }
       if (c==="row"){ add("high","Row position",`<code>${esc(k)}='${esc(v)}'</code> points at a row number. Sorting, filtering or a new record moves your row.`,"drop"); continue; }
       if (c==="col"){ add("low","Column position",`<code>${esc(k)}='${esc(v)}'</code> is fine until someone reorders columns.`); continue; }
@@ -339,10 +488,10 @@ function diagnose(nodes, plat, varName){
     else { fx[key]={action:"keep",value:v}; F.push({sev:"good",ni:last,k,where:"Object",title:"Path on a stable attribute",detail:`<code>${esc(v)}</code> doesn't depend on position.`}); } }
   // does anything still identify the target?
   let identity=false;
-  if (o) for (const [k,v] of Object.entries(o.a)){ const c=cat(k,v), f=fx[last+"|"+k]; if(!f||f.action==="drop"||!["id","text","title","xpath","url","other"].includes(c)) continue; if(hasVar(f.value)||lit(f.value)>=3) identity=true; }
+  if (o) for (const [k,v] of Object.entries(o.a)){ const c=cat(k,v,o.t), f=fx[last+"|"+k]; if(!f||f.action==="drop"||!["id","text","title","xpath","url","other","sapid"].includes(c)) continue; if(hasVar(f.value)||lit(f.value)>=(c==="text"?2:3)) identity=true; }
   if (o && !identity){
     F.push({sev:"high",ni:last,k:"",where:plat==="aa"?"Object":`<${o.t}> target`,title:"Nothing identifies this element",detail:"Only its type and position point to it. After a layout change the bot can land on a sibling. Add an anchor (a nearby label that never changes) or a fuzzy match."});
-    for (const [k,v] of Object.entries(o.a)){ const c=cat(k,v); if (["pos","row","domxpath"].includes(c)){ fx[last+"|"+k]={action:"keep",value:v}; } }
+    for (const [k,v] of Object.entries(o.a)){ const c=cat(k,v,o.t); if (["pos","row","domxpath"].includes(c)){ fx[last+"|"+k]={action:"keep",value:v}; } }
   }
   const hardened=nodes.map((n,ni)=>{ const a={}; for (const [k,v] of Object.entries(n.a)){ const f=fx[ni+"|"+k]||{action:"keep",value:v}; if(f.action!=="drop") a[k]=f.value; } return mk(n.t,a); });
   return {findings:F, fx, hardened, paths, identity};
@@ -361,8 +510,14 @@ function sim(a,b){ a=lc(a); b=lc(b); if(a===b) return 1; const m=a.length,n=b.le
   for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return 1-p[n]/Math.max(m,n); }
 const XMAP={id:"html id",name:"html name",class:"html class",href:"html href",type:"html type",value:"html value"};
 const norm=s=>String(s??"").replace(/\s+/g," ").trim();
-function xpathEval(xp, a){
+function xpathEval(xp, a, el){
   xp=xp.trim();
+  // label-relative path: //label[normalize-space(.)='Total']/following::input[1]
+  const ax=xp.match(/^(\/\/.+?)\/(following|following-sibling)::([\w*-]+)((?:\[[^\]]*\])*)$/s);
+  if (ax){ if (!el || el.near==null) return false;
+    const lab=xpathEval(ax[1], {"html tag":"LABEL","html innertext":el.near}); if (lab!==true) return lab;
+    const preds=[...ax[4].matchAll(/\[([^\]]*)\]/g)].map(x=>x[1].trim()).filter(x=>!/^\d+$/.test(x));
+    return xpathEval(`//${ax[3]}${preds.length?`[${preds.join(" and ")}]`:""}`, a); }
   if (/^\/[^/]/.test(xp)) return wild(xp, a["domxpath"]??"") ;
   const m=xp.match(/^\/\/([\w*-]+)(?:\[(.*)\])?$/s); if(!m) return null;
   if (m[1]!=="*" && lc(m[1])!==lc(a["html tag"]??"")) return false;
@@ -384,10 +539,10 @@ function bindVars(pat, k, target){
   if (!m) return pat.replace(/\{\{\w+\}\}/g,"*");
   let g=1; return parts.map(x=> /^\{\{/.test(x) ? m[g++] : (x==="*"||x==="?") ? (g++,x) : x).join("");
 }
-function nodeMatch(s, e, target){
+function nodeMatch(s, e, target, el){
   if (lc(s.t)!==lc(e.t)) return false; let unknown=false;
   for (const [k,v0] of Object.entries(s.a)){ if (SPECIAL.test(k)) continue; const kk=lc(k);
-    if (kk==="path"){ const r=xpathEval(v0,e.l); if(r===null){unknown=true;continue;} if(!r) return false; continue; }
+    if (kk==="path"){ const r=xpathEval(v0,e.l,el); if(r===null){unknown=true;continue;} if(!r) return false; continue; }
     const v=bindVars(v0,k,target), ev=e.l[kk];
     if (ev===undefined){ if (v==="*") continue; return false; }
     const mode=lc(s.l["matching:"+kk]||"");
@@ -398,24 +553,29 @@ function nodeMatch(s, e, target){
 }
 function elMatch(S, el, target){
   const E=el.nodes; if(!S.length) return false;
-  const lr=nodeMatch(S[S.length-1],E[E.length-1],target); if (lr===false) return false;
+  const lr=nodeMatch(S[S.length-1],E[E.length-1],target,el); if (lr===false) return false;
   let j=0; for (let i=0;i<S.length-1;i++){ while(j<E.length-1 && nodeMatch(S[i],E[j],target)!==true) j++; if (j>=E.length-1) return false; j++; }
   return lr;
 }
-function runOne(S, run){
-  const target=run.els.find(e=>e.target); let unknown=false; const hits=[];
+function runOne(S, run, A){
+  const target=run.els.find(e=>e.target); let unknown=false, hits=[], anchor=null;
   for (const el of run.els){ const r=elMatch(S,el,target); if(r===null) unknown=true; else if(r) hits.push(el); }
-  if (unknown && !hits.length) return {r:"unknown", t:"can't simulate", hits:0};
-  if (!hits.length) return {r:"miss", t:"not found", hits:0};
-  if (hits.length>1) return {r:"ambiguous", t:`${hits.length} matches`, hits:hits.length};
-  return hits[0].target ? {r:"pass", t:"found", hits:1} : {r:"wrong", t:"wrong element", hits:1};
+  if (A && A.length){ // anchor: find the label first, then keep only the match that sits next to it
+    const ah=run.els.filter(el=>el.label && elMatch(A,el,target)===true);
+    if (!ah.length) return {r:"miss", t:"anchor not found", hits:[], anchor:null};
+    if (ah.length>1) return {r:"ambiguous", t:`${ah.length} anchors`, hits:[], anchor:null};
+    anchor=ah[0]; hits=hits.filter(el=>!el.label && el.near===anchor.text); }
+  if (unknown && !hits.length) return {r:"unknown", t:"can't simulate", hits, anchor};
+  if (!hits.length) return {r:"miss", t:"not found", hits, anchor};
+  if (hits.length>1) return {r:"ambiguous", t:`${hits.length} matches`, hits, anchor};
+  return hits[0].target ? {r:"pass", t:"found", hits, anchor} : {r:"wrong", t:"wrong element", hits, anchor};
 }
-const runAll=S=>C.runs.map(run=>runOne(S,run));
+const runAll=(S,A)=>C.runs.map(run=>runOne(S,run,A));
 const passCount=res=>res.filter(x=>x.r==="pass").length;
 
 // ---------- simulated runs ----------
 function mutateSeg(s, seed, letters){
-  let r=s.replace(/\d/g,d=>String((+d+3*seed+4)%10));
+  let r=s.replace(/\d/g,d=>String((+d+3*seed+1)%10));
   r=r.split(/(\s+)/).filter(t=>!/^(ng-star-inserted|ng-touched|ng-pristine|active|selected|focus(ed)?|is-[\w-]+)$/i.test(t)).join("");
   if (r===s && letters) r=s.replace(/[A-Za-z]{3,}/g,w=>w.replace(/[a-z]/g,c=>String.fromCharCode(97+(c.charCodeAt(0)-97+seed+2)%26)).replace(/[A-Z]/g,c=>String.fromCharCode(65+(c.charCodeAt(0)-65+seed+2)%26)));
   return r;
@@ -431,29 +591,40 @@ function shiftPos(k,v,n){ const c=cat(k,v);
   if (c==="row"&&/^\d+$/.test(v)) return String(Math.max(1,+v+3*n));
   if (c==="domxpath") return v.replace(/\[(\d+)\](?!.*\[\d+\])/,(m,d)=>`[${Math.max(1,+d+n)}]`);
   return v; }
-function buildRuns(nodes, fx, decoyOv){
+function labelNode(t, text, plat, ref){
+  if (plat==="aa") return mk("object",{"HTML Tag":"LABEL","HTML InnerText":text});
+  if (/^(webctrl|html)$/i.test(t)) return mk("webctrl",{tag:/^(td|tr|th)$/i.test((ref&&ref.l.tag)||"")?"TH":"LABEL", aaname:text});
+  if (/^uia$/i.test(t)) return mk("uia",{role:"text", name:text});
+  return mk(t,{role:"text", aaname:text});
+}
+function buildRuns(nodes, fx, decoyOv, plat, anchorLabel, decoyLabel){
   const base=nodes.map(n=>mk(n.t,Object.fromEntries(Object.entries(n.a).filter(([k])=>!SPECIAL.test(k)))));
   const last=base.length-1;
   const decoy=clone(base); const dn=decoy[last];
   if (decoyOv){ for (const [k,v] of Object.entries(decoyOv)){ const ek=Object.keys(dn.a).find(x=>lc(x)===lc(k)); if(ek) dn.a[ek]=v; } }
-  else for (const [k,v] of Object.entries(dn.a)){ const c=cat(k,v); if(c==="text") dn.a[k]="Cancel"; else if(c==="id") dn.a[k]=v.replace(/[A-Za-z]{3,}(?=[^A-Za-z]*$)/,"Cancel"); }
-  for (const [k,v] of Object.entries(dn.a)){ const c=cat(k,v); if(["pos","row","domxpath"].includes(c)){ const d=v.match(/(\d+)\](?!.*\[\d+\])/)||v.match(/^(\d+)$/); const cur=d?+d[1]:2; dn.a[k]=shiftPos(k,v,cur>1?-1:1); } }
+  else for (const [k,v] of Object.entries(dn.a)){ const c=cat(k,v,dn.t); if(c==="text") dn.a[k]="Cancel"; else if(c==="id") dn.a[k]=v.replace(/[A-Za-z]{3,}(?=[^A-Za-z]*$)/,"Cancel"); }
+  let decoyFirst=true;
+  for (const [k,v] of Object.entries(dn.a)){ const c=cat(k,v); if(["pos","row","domxpath"].includes(c)){ const d=v.match(/(\d+)\](?!.*\[\d+\])/)||v.match(/^(\d+)$/); const cur=d?+d[1]:2; decoyFirst=cur>1; dn.a[k]=shiftPos(k,v,cur>1?-1:1); } }
   const fix=el=>el.map(n=>mk(n.t,n.a));
-  const mut=(el,seed)=>fix(el.map((n,ni)=>({t:n.t,a:Object.fromEntries(Object.entries(n.a).map(([k,v])=>{ const f=fx[ni+"|"+k]; const c=cat(k,v);
+  const mut=(el,seed)=>fix(el.map((n,ni)=>({t:n.t,a:Object.fromEntries(Object.entries(n.a).map(([k,v])=>{ const f=fx[ni+"|"+k]; const c=cat(k,v,n.t);
       if (!f||["pos","row","col","domxpath"].includes(c)) return [k,v];
       const letters=c==="title"||c==="text";
       if (f.action==="wildcard"||f.action==="variable") return [k,alignMutate(v,f.value,seed,letters)];
       if (f.dyn) return [k, c==="xpath" ? v : mutateSeg(v,seed,letters)];
       return [k,v]; }))})));
   const shift=el=>fix(el.map(n=>({t:n.t,a:Object.fromEntries(Object.entries(n.a).map(([k,v])=>[k,shiftPos(k,v,1)]))})));
-  const E=(nodes,target)=>({nodes,target});
+  const near=t=> anchorLabel ? (t?anchorLabel:(decoyLabel||"Other label")) : undefined;
+  const E=(nodes,target)=>({nodes,target,near:near(target)});
+  // the label next to each element sits on every screen too, so an anchor has something to find
+  const lab=(el,text)=>({nodes:[...el.slice(0,-1).map(n=>mk(n.t,n.a)), labelNode(el[el.length-1].t,text,plat,el[el.length-1])], target:false, label:true, text});
+  const L=els=> anchorLabel ? [...[...new Set([near(true),near(false)])].map(t=>lab(els[0].nodes,t)), ...els] : els;
   // keep the element's own Path/DOMXPath in sync with mutated IDs
   const sync=el=>{ const o=el[el.length-1]; if (o.l.path && o.l["html id"]) { o.a[Object.keys(o.a).find(k=>lc(k)==="path")]=`//*[@id='${o.l["html id"]}']`; } return el; };
   return [
-    {name:"As captured", what:"The screen you recorded.", els:[E(base,true),E(fix(decoy),false)]},
-    {name:"Next day", what:"New record and session: numbers, dates, generated IDs and state classes change.", els:[E(sync(mut(base,1)),true),E(sync(mut(decoy,1)),false)]},
-    {name:"Layout shift", what:"A banner or extra row pushes things down: idx, row numbers and DOM paths move by one.", els:[E(shift(base),true),E(shift(decoy),false)]},
-    {name:"Both", what:"Another day plus the layout shift.", els:[E(sync(shift(mut(base,2))),true),E(sync(shift(mut(decoy,2))),false)]},
+    {name:"As captured", what:"The screen you recorded.", els:L([E(base,true),E(fix(decoy),false)]), decoyFirst, shifted:false, day:false},
+    {name:"Next day", what:"New record and session: numbers, dates, generated IDs and state classes change.", els:L([E(sync(mut(base,1)),true),E(sync(mut(decoy,1)),false)]), decoyFirst, shifted:false, day:true},
+    {name:"Layout shift", what:"A banner or extra row pushes things down: idx, row numbers and DOM paths move by one.", els:L([E(shift(base),true),E(shift(decoy),false)]), decoyFirst, shifted:true, day:false},
+    {name:"Both", what:"Another day plus the layout shift.", els:L([E(sync(shift(mut(base,2))),true),E(sync(shift(mut(decoy,2))),false)]), decoyFirst, shifted:true, day:true},
   ];
 }
 
@@ -468,19 +639,35 @@ function fallbackFor(d, plat, anchor){
     return {nodes, note:`A second object built on a different stable attribute. Put it in the Catch block of a Try/Catch, so the bot only uses it when the first one isn't found. Last resort: an image or OCR match, with an alert so someone fixes the object.`};
   }
   const nodes=clone(H), t=nodes[last];
-  for (const [k,v] of Object.entries(t.a)){ const c=cat(k,v); if (c==="id"||c==="class"||c==="col"||c==="url"||c==="other") delete t.a[k]; }
-  const tk=Object.keys(t.a).find(k=>cat(k,t.a[k])==="text" && !hasVar(t.a[k]) && !SPECIAL.test(k));
+  for (const [k,v] of Object.entries(t.a)){ const c=cat(k,v,t.t); if (c==="id"||c==="class"||c==="col"||c==="url"||c==="other") delete t.a[k]; }
+  const tk=Object.keys(t.a).find(k=>cat(k,t.a[k],t.t)==="text" && !hasVar(t.a[k]) && !SPECIAL.test(k));
   if (tk){ t.a["matching:"+tk]="fuzzy"; t.a["fuzzylevel:"+tk]="0.8"; }
   const fixed=nodes.map(n=>mk(n.t,n.a));
   const hasText=!!tk||Object.values(t.a).some(hasVar);
   if (!hasText) return {nodes:null, note:`Nothing readable to fall back on. In Modern activities, add ${anchor||"a nearby label that never changes"} as an anchor on the target; image targeting is the last resort.`};
   return {nodes:fixed, note:`Fuzzy backup that ignores IDs and classes entirely. In Modern activities, keep the strict selector and add this as the fuzzy selector, plus ${anchor||"a nearby label that never changes"} as an anchor. Image targeting is the last resort.`};
 }
+// anchored version: target loses its position, an anchor on the stable label next to it picks the right match
+function anchoredFor(d, plat, label){
+  if (!label) return null;
+  const H=clone(d.hardened), last=H.length-1, o=H[last];
+  for (const k of Object.keys(o.a)) if (["pos","row","domxpath"].includes(cat(k,o.a[k],o.t))) delete o.a[k];
+  if (plat==="aa"){
+    if (/['"]/.test(label)) return null;
+    const keep={}; for (const [k,v] of Object.entries(o.a)) if (cat(k,v,o.t)==="meta") keep[k]=v;
+    const tag=lc(o.l["html tag"]||"*")||"*";
+    keep.Path=`//label[normalize-space(.)='${label}']/following::${tag}[1]`;
+    const nodes=[...H.slice(0,last).map(n=>mk(n.t,n.a)), mk("object",keep)];
+    return {nodes, anchor:null, res:runAll(nodes)};
+  }
+  const nodes=H.map(n=>mk(n.t,n.a)), anchor=[labelNode(o.t,label,plat,o)];
+  return {nodes, anchor, res:runAll(nodes,anchor)};
+}
 const VERDICT={
   keep:{t:"Keep it", d:"Already sturdy. Nothing here changes between runs."},
   harden:{t:"Harden with wildcards", d:"The element is fine; a few values change between runs. Wildcard them and drop the position."},
   parameterize:{t:"Drive it from data", d:"The selector hard-codes one record. Pass the record in as a variable so the bot finds the right one every time."},
-  anchor:{t:"Add an anchor or fuzzy fallback", d:"Wildcards alone can't single this element out. Anchor it to a stable label next to it, or match its text fuzzily."},
+  anchor:{t:"Anchor it to a label", d:"Wildcards alone can't single this element out: it looks like its neighbour. Anchor it to the stable label next to it."},
   replace:{t:"Move off the UI", d:"This screen is too unstable to automate reliably. Use an API, a data export or a table-scraping step instead."},
 };
 function verdictFor(){
@@ -495,32 +682,53 @@ function verdictFor(){
 let C=null;
 function load(i){
   const s = i==="paste" ? {name:"Your selector", target:"", text:PASTE_SAMPLE} : SAMPLES[i];
-  C = {idx:i, sample:i==="paste"?null:s, raw:s.text, agent:null};
-  $("src").value=s.text; analyze(); render(); resetAgent();
+  C = {idx:i, sample:i==="paste"?null:s, raw:s.text, agent:null, anchorTyped:s.anchorLabel||"", view:"orig"};
+  $("src").value=s.text; $("anchorIn").value=C.anchorTyped; analyze(); render(); resetAgent();
 }
 function analyze(){
   const s=C.sample||{};
-  C.plat=detect(C.raw); C.nodes=parse(C.raw,C.plat); C.err=null;
-  if (!C.nodes.length || (C.plat==="aa" && !C.nodes.some(n=>n.t==="object"))) { C.err = C.plat==="ui" ? "Couldn't read any nodes. A UiPath selector looks like <webctrl tag='BUTTON' aaname='Submit' />." : "Couldn't read any properties. Put one per line, like HTML ID: submitBtn."; return; }
+  C.src=extract(C.raw); C.err=null;
+  if (C.src.kind==="xaml-empty"){ C.err="That looks like Studio XAML, but there's no selector in it. Copy the activity itself (right-click › Copy in Studio), not the container."; return; }
+  C.plat=detect(C.src.text); C.nodes=parse(C.src.text,C.plat);
+  if (!C.nodes.length || (C.plat==="aa" && !C.nodes.some(n=>n.t==="object"))) { C.err = C.plat==="ui" ? "Couldn't read any nodes. A UiPath selector looks like <webctrl tag='BUTTON' aaname='Submit' />." : "Couldn't read any properties. Put one per line, like HTML ID: submitBtn. You can also paste a copied Studio activity or the error message."; return; }
+  C.anchorPasted=C.src.anchors.map(lastText).find(Boolean)||"";
+  C.anchorLabel=(C.anchorTyped||C.anchorPasted||"").trim();
   C.d=diagnose(C.nodes,C.plat,s.varName);
-  C.runs=buildRuns(C.nodes,C.d.fx,s.decoy);
+  if (C.src.kind==="modern"){
+    if (C.src.fuzzy) C.d.findings.push({sev:"good",ni:0,k:"",where:"Modern target",title:"Fuzzy selector set",detail:"The activity already has a fuzzy selector to fall back on. It's tested below as <i>Your fuzzy</i>."});
+    if (C.src.anchors.length) C.d.findings.push({sev:"good",ni:0,k:"",where:"Modern target",title:"Anchor set",detail:`The target is anchored to <code>${esc(C.anchorPasted||"a nearby element")}</code>.`});
+  }
+  C.runs=buildRuns(C.nodes,C.d.fx,s.decoy,C.plat,C.anchorLabel,s.decoyLabel);
   C.orig={nodes:C.nodes, score:sturdiness(C.d.findings), res:runAll(C.nodes)};
   C.hard={nodes:C.d.hardened, score:sturdiness(diagnose(C.d.hardened,C.plat,s.varName).findings), res:runAll(C.d.hardened)};
-  C.fb=fallbackFor(C.d,C.plat,s.anchor); C.fb.res=C.fb.nodes?runAll(C.fb.nodes):null;
+  C.fb=fallbackFor(C.d,C.plat,C.anchorLabel?`the “${C.anchorLabel}” label`:s.anchor); C.fb.res=C.fb.nodes?runAll(C.fb.nodes):null;
+  C.yours=null;
+  if (C.src.fuzzy && detect(C.src.fuzzy)===C.plat){ const n=parse(C.src.fuzzy,C.plat); if (n.length) C.yours={nodes:n, res:runAll(n)}; }
   C.verdict=verdictFor();
+  C.anch = C.verdict==="anchor" ? anchoredFor(C.d,C.plat,C.anchorLabel) : null;
+  if (C.anch && passCount(C.anch.res)<C.runs.length && passCount(C.anch.res)<=passCount(C.hard.res)) C.anch.weak=true;
 }
 
 // ---------- render ----------
 const PLAT={ui:"UiPath selector", aa:"Automation Anywhere object properties"};
 function renderCases(){
-  $("cases").innerHTML=`<span class="label" style="margin-right:4px">Samples</span>`+SAMPLES.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${C&&C.idx===i}">${esc(s.name)}<small>${esc(s.sub)}</small></button>`).join("")
-    +`<button class="chip" data-i="paste" aria-pressed="${C&&C.idx==="paste"}">Paste your own<small>UiPath or Automation Anywhere</small></button>`;
+  const groups=[...new Set(SAMPLES.map(s=>s.group))];
+  $("cases").innerHTML=groups.map(g=>`<div class="case-row"><span class="label case-g">${esc(g)}</span>`+SAMPLES.map((s,i)=>s.group!==g?"":`<button class="chip" data-i="${i}" aria-pressed="${C&&C.idx===i}">${esc(s.name)}<small>${esc(s.sub)}</small></button>`).join("")
+    +(g===groups[groups.length-1]?`<button class="chip" data-i="paste" aria-pressed="${C&&C.idx==="paste"}">Paste your own<small>selector, XAML or error</small></button>`:"")+`</div>`).join("");
 }
 const ACT={keep:'<span class="pill p-good">keep</span>',wildcard:'<span class="pill p-blue">wildcard</span>',variable:'<span class="pill p-warn">variable</span>',drop:'<span class="pill p-bad">drop</span>',rewrite:'<span class="pill p-blue">rewrite</span>'};
 function renderLeft(){
   $("plat").innerHTML=`<span class="pill p-mute">Detected: ${esc(PLAT[C.plat])}</span>`;
   $("target").innerHTML = C.sample ? `Targets ${C.sample.target}` : "Your selector. The test runs below are generated from it, with a look-alike sibling on every screen.";
   $("srcErr").hidden=!C.err; $("srcErr").textContent=C.err||"";
+  const notes=(C.src&&C.src.notes)||[];
+  $("srcRead").hidden=!notes.length||!!C.err;
+  $("srcRead").innerHTML=notes.length?`<span class="pill p-blue">${esc({modern:"Studio XAML",classic:"Studio XAML",error:"Error message",selector:"Escaped selector"}[C.src.kind]||"Read")}</span> ${esc(notes.join(" "))}`:"";
+  const needs=!C.err&&C.verdict==="anchor"&&!C.anchorLabel;
+  $("anchorBox").classList.toggle("want",needs);
+  $("anchorNote").textContent = needs ? "This selector needs an anchor. Type the text of a label right next to the element to get an anchored version, tested on the same screens."
+    : C.anchorPasted && !C.anchorTyped ? `Taken from the anchor in your activity. Change it if that's not the label you mean.`
+    : "Optional. The text of a label next to the element that never changes. It's put on every test screen and used when the element needs an anchor.";
   $("attrWrap").hidden=!!C.err;
   if (C.err){ $("runsDesc").innerHTML=""; return; }
   $("attrs").innerHTML=C.nodes.map((n,ni)=>Object.entries(n.a).map(([k,v])=>{ const f=C.d.fx[ni+"|"+k]||{action:"keep",value:v};
@@ -539,30 +747,102 @@ function rxBox(title, nodes, note, id){
   return `<div class="rx"><div class="rx-h"><span class="label">${title}</span>${nodes?`<button class="btn ghost small" data-copy="${id}" type="button">Copy</button>`:""}</div>${nodes?`<pre id="${id}">${esc(serialize(nodes,C.plat))}</pre>`:""}${note?`<p>${note}</p>`:""}</div>`;
 }
 function renderRight(){
-  if (C.err){ ["scores","verdict","finds","rx","tests","testsH","findCount"].forEach(id=>$(id).innerHTML=""); return; }
-  $("scores").innerHTML=scoreCard("Before",C.orig.score,C.orig.res,"")+scoreCard("After",C.hard.score,C.hard.res,"after");
+  if (C.err){ ["scores","verdict","finds","rx","tests","testsH","findCount","screens","scrSel"].forEach(id=>$(id).innerHTML=""); return; }
+  const after = C.anch ? {score:sturdiness(diagnose(C.anch.nodes,C.plat,(C.sample||{}).varName).findings), res:C.anch.res, lbl:"After · anchored"} : {score:C.hard.score, res:C.hard.res, lbl:"After"};
+  $("scores").innerHTML=scoreCard("Before",C.orig.score,C.orig.res,"")+scoreCard(after.lbl,after.score,after.res,"after");
   const v=VERDICT[C.verdict];
-  $("verdict").innerHTML=`<div class="verdict v-${C.verdict}"><span class="label">Verdict</span><h3>${esc(v.t)}</h3><p>${esc(v.d)}</p></div>`;
+  let vd=v.d;
+  if (C.verdict==="anchor") vd += C.anch ? (passCount(C.anch.res)===C.runs.length?` Anchored to “${C.anchorLabel}”, it passes all ${C.runs.length} runs.`:"") : " Add the label's text under the selector to get the anchored version.";
+  $("verdict").innerHTML=`<div class="verdict v-${C.verdict}"><span class="label">Verdict</span><h3>${esc(v.t)}</h3><p>${esc(vd)}</p></div>`;
   const order={high:0,med:1,low:2,good:3}, F=C.d.findings.slice().sort((a,b)=>order[a.sev]-order[b.sev]);
   const SP={high:'<span class="pill p-bad">high</span>',med:'<span class="pill p-warn">med</span>',low:'<span class="pill p-blue">low</span>',good:'<span class="pill p-good">good</span>'};
   $("findCount").textContent=`${F.filter(f=>f.sev!=="good").length} issues`;
   $("finds").innerHTML=F.map(f=>`<li>${SP[f.sev]}<span><b>${esc(f.title)}</b> <span class="label" style="font-size:10px">${esc(f.where)}</span><small>${f.detail}</small></span></li>`).join("")||`<li><span class="pill p-good">ok</span><span>Nothing fragile found.</span></li>`;
   const aaNote = C.plat==="aa" ? "Tick only these properties in the Recorder object; untick the rest." : "Paste into the selector editor and click Validate against the live app.";
-  $("rx").innerHTML = rxBox("Prescription · sturdier version", C.d.hardened, aaNote, "rxMain") + `<div style="height:10px"></div>` + rxBox("Fallback", C.fb.nodes, esc(C.fb.note), "rxFb");
-  const cols=[["Original",C.orig.res],["Prescription",C.hard.res]]; if (C.fb.res) cols.push(["Fallback",C.fb.res]); if (C.agent&&C.agent.res) cols.push(["Agent",C.agent.res]);
-  $("testsH").innerHTML=`<tr><th>Run</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>`;
-  $("tests").innerHTML=C.runs.map((r,i)=>`<tr><td>${i+1} · ${esc(r.name)}</td>${cols.map(c=>`<td><span class="pill ${RES[c[1][i].r]}">${esc(c[1][i].t)}</span></td>`).join("")}</tr>`).join("");
+  let anchBox="";
+  if (C.verdict==="anchor"){
+    if (!C.anchorLabel) anchBox=`<div class="rx want"><div class="rx-h"><span class="label">Prescription · anchored</span></div><p>Wildcards can't tell this element from its neighbour. Type the nearby label in step 1 (under the selector) and an anchored version appears here, tested on the same four screens.</p></div>`;
+    else if (C.anch){
+      const pass=`passes ${passCount(C.anch.res)} of ${C.runs.length}`;
+      const note = C.plat==="aa"
+        ? `The Path finds the “${esc(C.anchorLabel)}” label first, then the first ${esc(lc(C.anch.nodes[C.anch.nodes.length-1].l["html tag"]||"element"))} after it, so position and generated IDs stop mattering. Tick Path and the properties above it; untick DOMXPath and the ID.`
+        : `In a Modern activity, use the target selector as the strict selector and indicate the “${esc(C.anchorLabel)}” label as its anchor (Classic: an Anchor Base with this anchor). The anchor shown is the simulator's one-node version of the label: point it at the real label in Studio.`;
+      anchBox=`<div class="rx anch"><div class="rx-h"><span class="label">Prescription · anchored · ${pass}</span><button class="btn ghost small" data-copy="rxAnch" type="button">Copy</button></div><pre id="rxAnch">${esc(serialize(C.anch.nodes,C.plat))}</pre>${C.anch.anchor?`<div class="rx-h sub"><span class="label">Anchor</span><button class="btn ghost small" data-copy="rxAnchA" type="button">Copy</button></div><pre id="rxAnchA">${esc(serialize(C.anch.anchor,C.plat))}</pre>`:""}<p>${note}${C.anch.weak?" <b>It still doesn't pass every run</b>: the label sits next to both elements, so pick a label that belongs to this element alone.":""}</p></div>`;
+    }
+  }
+  const gap=`<div style="height:10px"></div>`;
+  $("rx").innerHTML = (anchBox?anchBox+gap:"") + rxBox(anchBox?"Wildcards only":"Prescription · sturdier version", C.d.hardened, aaNote, "rxMain") + gap + rxBox("Fallback", C.fb.nodes, esc(C.fb.note), "rxFb");
+  const cols=colsNow();
+  $("testsH").innerHTML=`<tr><th>Run</th>${cols.map(c=>`<th>${c.name}</th>`).join("")}</tr>`;
+  $("tests").innerHTML=C.runs.map((r,i)=>`<tr><td>${i+1} · ${esc(r.name)}</td>${cols.map(c=>`<td><span class="pill ${RES[c.res[i].r]}">${esc(c.res[i].t)}</span></td>`).join("")}</tr>`).join("");
+  renderScreens();
+}
+function colsNow(){
+  const cols=[{key:"orig",name:"Original",res:C.orig.res},{key:"hard",name:C.anch?"Wildcards":"Prescription",res:C.hard.res}];
+  if (C.anch) cols.push({key:"anch",name:"Anchored",res:C.anch.res});
+  if (C.fb.res) cols.push({key:"fb",name:"Fallback",res:C.fb.res});
+  if (C.yours) cols.push({key:"yours",name:"Your fuzzy",res:C.yours.res});
+  if (C.agent&&C.agent.res) cols.push({key:"agent",name:"Agent",res:C.agent.res});
+  return cols;
+}
+
+// ---------- test screens ----------
+const visText=n=>{ const l=n.l; const v=l.aaname??l.innertext??l["html innertext"]??l.name??l.text??l.visibleinnertext??l["html value"]; return v==null?"":String(v); };
+function kindOf(n){ const tag=lc(n.l.tag||n.l["html tag"]||""), role=lc(n.l.role||""), id=String(n.l.id||"");
+  if (/^(td|th)$/.test(tag)) return "cell";
+  if (/^(input|textarea|select)$/.test(tag)||/edit|text box|combo/.test(role)||/\/c?txt[A-Z]/.test(id)) return "input";
+  if (tag==="a"||role==="link") return "link";
+  return "button"; }
+function metaLine(n, ni){ // the attributes that drift, so a reader can see what changed on each screen
+  const out=[]; for (const [k,v] of Object.entries(n.a)){ const f=C.d.fx[ni+"|"+k], c=cat(k,v,n.t);
+    if (["pos","row","domxpath"].includes(c) || f&&f.dyn&&c!=="text"&&c!=="title") out.push(`${k}=${v}`); }
+  return out.slice(0,2).join(" · "); }
+function ctlHTML(el, res){
+  const n=el.nodes[el.nodes.length-1], ni=el.nodes.length-1, k=kindOf(n);
+  const hit=res.hits.includes(el), cls=["ctl",k, el.target?"is-target":"", hit?(el.target&&res.r==="pass"?"hit-ok":el.target?"hit-amb":"hit-bad"):""].join(" ");
+  let txt=visText(n);
+  if (k==="input") txt = lc(n.l.type||n.l["html type"]||"")==="password" ? "••••••••" : (txt||"");
+  if (!txt) txt = k==="input" ? "" : (n.l.tag||n.l["html tag"]||n.t);
+  const meta=metaLine(n,ni);
+  return `<span class="${cls}">${esc(txt)||"&nbsp;"}</span>${meta?`<span class="ctl-meta">${esc(meta)}</span>`:""}`;
+}
+function screenHTML(run, res, i){
+  const tgt=run.els.find(e=>e.target), dec=run.els.find(e=>!e.target&&!e.label);
+  const top=tgt.nodes[0], title=top.l.title??top.l["window title"]??"", app=top.l.app||"";
+  const ctrls=run.decoyFirst?[dec,tgt]:[tgt,dec];
+  const isCell=kindOf(tgt.nodes[tgt.nodes.length-1])==="cell";
+  const labCls=t=>"ctl-lab"+((res.anchor&&res.anchor.text===t)||(C.view==="anch"&&C.plat==="aa"&&t===C.anchorLabel&&res.hits.length)?" anc":"");
+  let body="";
+  if (isCell){
+    const head=tgt.near?`<div class="${labCls(tgt.near)} th">${esc(tgt.near)}</div>`:"";
+    const extra=run.shifted?`<div class="ctl cell ghost">new record</div>`:"";
+    body=`<div class="grid-col">${head}${extra}${ctrls.map(el=>`<div class="ctl-row">${ctlHTML(el,res)}</div>`).join("")}</div>`;
+  } else {
+    if (run.shifted) body+=`<div class="scr-banner">New banner: everything below moved down one</div>`;
+    const seen=new Set();
+    body+=ctrls.map(el=>{ const showLab=el.near&&!seen.has(el.near); if (el.near) seen.add(el.near);
+      return `<div class="ctl-row">${el.near?`<span class="${labCls(el.near)}"${showLab?"":' style="visibility:hidden"'}>${esc(el.near)}</span>`:""}${ctlHTML(el,res)}</div>`; }).join("");
+  }
+  return `<div class="scr"><div class="scr-bar"><i></i><i></i><i></i><span title="${esc(title)}">${esc(title||app||"window")}</span></div><div class="scr-body">${body}</div><div class="scr-cap"><span>${i+1} · ${esc(run.name)}</span><span class="pill ${RES[res.r]}">${esc(res.t)}</span></div></div>`;
+}
+function renderScreens(){
+  const cols=colsNow(); if (!cols.some(c=>c.key===C.view)) C.view="orig";
+  const col=cols.find(c=>c.key===C.view);
+  $("scrSel").innerHTML=cols.map(c=>`<button type="button" data-view="${c.key}" aria-pressed="${c.key===C.view}">${esc(c.name)}</button>`).join("");
+  $("screens").innerHTML=C.runs.map((r,i)=>screenHTML(r,col.res[i],i)).join("");
 }
 function renderAgentRx(){
   const A=C.agent; if (!A){ $("agentRx").innerHTML=""; return; }
   const v=VERDICT[A.verdict]||{t:A.verdict};
-  $("agentRx").innerHTML = `<div class="rx"><div class="rx-h"><span class="label">Agent's prescription · ${esc(v.t)} · ${A.res?`passes ${passCount(A.res)} of ${A.res.length}`:"didn't parse"} · sturdiness ${A.score??"—"}</span><button class="btn ghost small" data-copy="agMain" type="button">Copy</button></div><pre id="agMain">${esc(A.primary)}</pre>${A.fallback?`<p><b>Fallback</b></p><pre id="agFb">${esc(A.fallback)}</pre>`:""}${A.explanation?`<p>${esc(A.explanation)}</p>`:""}</div>`;
+  $("agentRx").innerHTML = `<div class="rx"><div class="rx-h"><span class="label">Agent's prescription · ${esc(v.t)} · ${A.res?`passes ${passCount(A.res)} of ${A.res.length}`:"didn't parse"} · sturdiness ${A.score??"—"}</span><button class="btn ghost small" data-copy="agMain" type="button">Copy</button></div><pre id="agMain">${esc(A.primary)}</pre>${A.anchor?`<div class="rx-h sub"><span class="label">Anchor</span><button class="btn ghost small" data-copy="agAnch" type="button">Copy</button></div><pre id="agAnch">${esc(A.anchor)}</pre>`:""}${A.fallback?`<p><b>Fallback</b></p><pre id="agFb">${esc(A.fallback)}</pre>`:""}${A.explanation?`<p>${esc(A.explanation)}</p>`:""}</div>`;
 }
 function render(){ renderCases(); renderLeft(); renderRight(); renderAgentRx(); syncAI(); }
 
 // ---------- events ----------
 $("cases").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(!b||busy) return; load(b.dataset.i==="paste"?"paste":+b.dataset.i); });
 let tmr=null; $("src").addEventListener("input",e=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ C.raw=e.target.value; C.agent=null; analyze(); render(); },300); });
+let tmrA=null; $("anchorIn").addEventListener("input",e=>{ clearTimeout(tmrA); tmrA=setTimeout(()=>{ C.anchorTyped=e.target.value.trim(); C.agent=null; analyze(); render(); },300); });
+$("scrSel").addEventListener("click",e=>{ const b=e.target.closest("[data-view]"); if(!b) return; C.view=b.dataset.view; renderScreens(); });
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-copy]"); if(!b) return; const el=$(b.dataset.copy); if(!el) return;
   try{ await navigator.clipboard.writeText(el.textContent); b.textContent="Copied"; }catch{ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Selected"; }
   setTimeout(()=>b.textContent="Copy",1400); });
@@ -574,24 +854,33 @@ let busy=false, ctl=null, tests=0;
 const alog=t=>{ const d=document.createElement("div"); d.textContent="› "+t; $("alog").appendChild(d); };
 const runsOut=res=>C.runs.map((r,i)=>({run:r.name, what_changes:r.what, result:res[i].t}));
 const issuesOut=F=>F.filter(f=>f.sev!=="good").map(f=>({severity:f.sev, where:f.where, attribute:f.k, issue:f.title+": "+f.detail.replace(/<[^>]+>/g,"")}));
-function tryCandidate(text){
+function tryCandidate(text, anchorText){
   const t=String(text||"").trim(); if(!t) return {error:"Empty selector."};
   if (detect(t)!==C.plat) return {error:`Wrong format: this case is ${PLAT[C.plat]}. ${C.plat==="ui"?"Write XML nodes like <webctrl ... />.":"Write one Property: value per line."}`};
   const nodes=parse(t,C.plat); if(!nodes.length) return {error:"Couldn't parse it."};
-  const d=diagnose(nodes,C.plat,(C.sample||{}).varName), res=runAll(nodes);
-  return {nodes, res, score:sturdiness(d.findings), issues:issuesOut(d.findings)};
+  let anchor=null; const at=String(anchorText||"").trim();
+  if (at){ if (C.plat!=="ui") return {error:"Automation Anywhere has no separate anchor here: put the label in Path instead, like //label[normalize-space(.)='Label']/following::input[1]."};
+    anchor=parse(at,"ui"); if (!anchor.length) return {error:"Couldn't parse the anchor. Write one node like <webctrl tag='LABEL' aaname='Total' />."}; }
+  const d=diagnose(nodes,C.plat,(C.sample||{}).varName), res=runAll(nodes,anchor);
+  return {nodes, anchor, res, score:sturdiness(d.findings), issues:issuesOut(d.findings)};
 }
 const TOOLS={
-  get_selector(){ alog("Read the selector"); return {platform:PLAT[C.plat], target:C.sample?C.sample.target.replace(/<[^>]+>/g,""):"Not stated (pasted by the visitor).", selector:C.raw,
-    lookalike_on_every_screen:C.sample&&C.sample.decoyName||"a sibling with a different label", anchor_hint:C.sample&&C.sample.anchor||null,
-    test_runs:C.runs.map(r=>({run:r.name, what_changes:r.what}))}; },
+  get_selector(){ alog("Read the selector");
+    const o=C.nodes[C.nodes.length-1], al=C.anchorLabel||null;
+    return {platform:PLAT[C.plat], pasted_as:{selector:"a bare selector",modern:"a Modern activity's XAML",classic:"a Classic activity's XAML",error:"an error message"}[C.src.kind]||C.src.kind, read_notes:C.src.notes,
+      target:C.sample?C.sample.target.replace(/<[^>]+>/g,""):"Not stated (pasted by the visitor).", selector:C.src.text, existing_fuzzy_selector:C.src.fuzzy||null,
+      lookalike_on_every_screen:C.sample&&C.sample.decoyName||"a sibling with a different label",
+      anchor_label:al, anchor_selector: al&&C.plat==="ui" ? serialize([labelNode(o.t,al,C.plat,o)],"ui") : null,
+      anchor_path_example: al&&C.plat==="aa"&&!/['"]/.test(al) ? `//label[normalize-space(.)='${al}']/following::${lc(o.l["html tag"]||"*")}[1]` : null,
+      look_alike_label: al ? ((C.sample&&C.sample.decoyLabel)||"Other label") : null,
+      test_runs:C.runs.map(r=>({run:r.name, what_changes:r.what}))}; },
   analyze_selector(){ alog("Ran the rules engine"); return {sturdiness:C.orig.score, original_runs:runsOut(C.orig.res), issues:issuesOut(C.d.findings),
     rules_fix:serialize(C.d.hardened,C.plat), rules_fix_sturdiness:C.hard.score, rules_fix_runs:runsOut(C.hard.res), rules_verdict:C.verdict}; },
-  test_selector({selector}){ if (++tests>8) return {error:"Test limit reached. Submit your best version."}; alog("Tested a candidate");
-    const r=tryCandidate(selector); if (r.error) return r; return {sturdiness:r.score, passes:`${passCount(r.res)} of ${r.res.length}`, runs:runsOut(r.res), remaining_issues:r.issues}; },
-  submit_prescription({primary, fallback, verdict, explanation}){
-    const r=tryCandidate(primary); if (r.error) return r;
-    C.agent={primary:serialize(r.nodes,C.plat), fallback:fallback?String(fallback).slice(0,1500):"", verdict:VERDICT[verdict]?verdict:"harden", explanation:String(explanation||"").slice(0,400), res:r.res, score:r.score};
+  test_selector({selector, anchor}){ if (++tests>8) return {error:"Test limit reached. Submit your best version."}; alog(anchor?"Tested a candidate with an anchor":"Tested a candidate");
+    const r=tryCandidate(selector, anchor); if (r.error) return r; return {sturdiness:r.score, passes:`${passCount(r.res)} of ${r.res.length}`, runs:runsOut(r.res), remaining_issues:r.issues}; },
+  submit_prescription({primary, anchor, fallback, verdict, explanation}){
+    const r=tryCandidate(primary, anchor); if (r.error) return r;
+    C.agent={primary:serialize(r.nodes,C.plat), anchor:r.anchor?serialize(r.anchor,"ui"):"", fallback:fallback?String(fallback).slice(0,1500):"", verdict:VERDICT[verdict]?verdict:"harden", explanation:String(explanation||"").slice(0,400), res:r.res, score:r.score};
     alog("Submitted a prescription"); renderRight(); renderAgentRx();
     return {ok:true, passes:`${passCount(r.res)} of ${r.res.length}`, sturdiness:r.score, note:"Shown to the person next to the rules version. They decide."}; },
 };
