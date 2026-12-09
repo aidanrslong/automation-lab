@@ -89,6 +89,14 @@ ul.bul li .tags{display:block;font:500 11.5px var(--f-mono);color:var(--muted);m
 .headshot{flex:none;width:132px;height:170px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 @media (max-width:560px){.who{flex-direction:column;align-items:flex-start}.headshot{width:110px;height:142px}}
 .job .logo.co-logo{width:120px;height:40px;margin-bottom:12px}
+.employer{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px}
+.emp-head{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.emp-head .co{font-size:14px;color:var(--muted)}
+.emp-head .dates{display:block;font:600 12px var(--f-mono);color:var(--accent);margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+.employer .job{background:none;border:0;border-radius:0;padding:18px 0 0}
+.employer .job.small{margin-top:16px;border-top:1px solid var(--rule)}
+.employer .logo.co-logo{margin-bottom:0}
+@media (max-width:560px){.emp-head{flex-direction:column;align-items:flex-start}}
 .seal{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:800 13px var(--f-display);color:var(--accent);background:var(--accent-soft)}
 .inds{display:flex;flex-wrap:wrap;gap:8px}
 .ind{font:600 13px var(--f-mono);background:var(--blue-soft);color:var(--blue);padding:5px 10px;border-radius:4px}
@@ -160,22 +168,25 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
   <section>
     <div class="sh"><h2>Experience</h2><span class="label">click a skill to see where I used it</span></div>
     <div class="chips" id="chips"></div>
-    <div class="job">
-      <div>
+    <div class="employer">
+      <div class="emp-head">
         <span class="logo co-logo"><img src="img/lydonia.svg" alt="Lydonia logo"></span>
-        <h3>Senior RPA & APA Software Developer</h3>
-        <div class="co"><b>Lydonia</b> (lydonia.ai), Westwood, MA · automation consultancy, 150+ customers</div>
-        <div class="dates">May 2022 – Apr 2026</div>
+        <div class="co"><b>Lydonia</b> (lydonia.ai), Westwood, MA · automation consultancy, 150+ customers<span class="dates">May 2021 – Apr 2026 · 5 years</span></div>
       </div>
-      <ul class="bul" id="bullets"></ul>
-    </div>
-    <div class="job small">
-      <div>
-        <h3>Contract RPA Developer</h3>
-        <div class="co"><b>Lydonia</b></div>
-        <div class="dates">May 2021 – 2022</div>
+      <div class="job">
+        <div>
+          <h3>Senior RPA & APA Software Developer</h3>
+          <div class="dates">Full-time · May 2022 – Apr 2026</div>
+        </div>
+        <ul class="bul" id="bullets"></ul>
       </div>
-      <ul class="bul"><li data-t="uipath,build">Built and supported UiPath automations for Lydonia clients<span class="tags">UiPath · build</span></li></ul>
+      <div class="job small">
+        <div>
+          <h3>Contract RPA Developer</h3>
+          <div class="dates">Contract · May 2021 – 2022</div>
+        </div>
+        <ul class="bul"><li data-t="uipath,build">Built and supported UiPath automations for Lydonia clients<span class="tags">UiPath · build</span></li></ul>
+      </div>
     </div>
   </section>
 
