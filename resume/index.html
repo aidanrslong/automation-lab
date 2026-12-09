@@ -80,6 +80,11 @@ ul.bul li .tags{display:block;font:500 11.5px var(--f-mono);color:var(--muted);m
 .card a.go{font:600 14px var(--f-body);color:var(--accent);text-decoration:none;margin-top:auto}
 .card.feature{border:2px solid var(--accent)}
 .cert{display:flex;gap:12px;align-items:center}
+.logo{flex:none;width:112px;height:48px;padding:6px 8px;border-radius:6px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.logo img{max-width:100%;max-height:100%;display:block}
+.edu{flex-direction:row;align-items:center;gap:16px}
+.edu .logo{width:200px;height:56px}
+@media (max-width:560px){.edu{flex-direction:column;align-items:flex-start}}
 .seal{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:800 13px var(--f-display);color:var(--accent);background:var(--accent-soft)}
 .inds{display:flex;flex-wrap:wrap;gap:8px}
 .ind{font:600 13px var(--f-mono);background:var(--blue-soft);color:var(--blue);padding:5px 10px;border-radius:4px}
@@ -191,16 +196,16 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
   <section>
     <div class="sh"><h2>Certified</h2><span class="label">and where I've delivered</span></div>
     <div class="grid3">
-      <div class="card cert"><span class="seal">Ui</span><div><h3>UiPath</h3><p>Certified Advanced RPA Developer</p></div></div>
-      <div class="card cert"><span class="seal">AA</span><div><h3>Automation Anywhere</h3><p>Advanced certification</p></div></div>
-      <div class="card cert"><span class="seal">Ax</span><div><h3>Alteryx</h3><p>Designer Advanced</p></div></div>
+      <div class="card cert"><span class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2c/UiPath_2025_logo.svg" alt="UiPath logo" onerror="var s=this.parentNode;s.className='seal';s.textContent='Ui'"></span><div><h3>UiPath</h3><p>Certified Advanced RPA Developer</p></div></div>
+      <div class="card cert"><span class="logo"><img src="https://upload.wikimedia.org/wikipedia/en/2/26/Automation_Anywhere_Logo.svg" alt="Automation Anywhere logo" onerror="var s=this.parentNode;s.className='seal';s.textContent='AA'"></span><div><h3>Automation Anywhere</h3><p>Advanced certification</p></div></div>
+      <div class="card cert"><span class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ec/Alteryx_logo.svg" alt="Alteryx logo" onerror="var s=this.parentNode;s.className='seal';s.textContent='Ax'"></span><div><h3>Alteryx</h3><p>Designer Advanced</p></div></div>
     </div>
     <div class="inds" style="margin-top:16px"><span class="ind">Healthcare</span><span class="ind">Insurance</span><span class="ind">Banking</span><span class="ind">Credit unions</span><span class="ind">Financial services</span><span class="ind">Manufacturing</span></div>
   </section>
 
   <section>
     <div class="sh"><h2>Education</h2></div>
-    <div class="card"><h3>Washington and Lee University</h3><p>BA, Cognitive and Behavioral Sciences · minor in Philosophy · Lexington, VA, 2020</p></div>
+    <div class="card edu"><span class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Web_wordmark1.png" alt="Washington and Lee University wordmark" onerror="this.parentNode.remove()"></span><div><h3>Washington and Lee University</h3><p>BA, Cognitive and Behavioral Sciences · minor in Philosophy · Lexington, VA, 2020</p></div></div>
   </section>
 
   <div class="cta">
