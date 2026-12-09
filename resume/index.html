@@ -85,6 +85,10 @@ ul.bul li .tags{display:block;font:500 11.5px var(--f-mono);color:var(--muted);m
 .edu{flex-direction:row;align-items:center;gap:16px}
 .edu .logo{width:200px;height:56px}
 @media (max-width:560px){.edu{flex-direction:column;align-items:flex-start}}
+.who{display:flex;gap:22px;align-items:flex-end}
+.headshot{flex:none;width:132px;height:170px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+@media (max-width:560px){.who{flex-direction:column;align-items:flex-start}.headshot{width:110px;height:142px}}
+.job .logo.co-logo{width:120px;height:40px;margin-bottom:12px}
 .seal{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:800 13px var(--f-display);color:var(--accent);background:var(--accent-soft)}
 .inds{display:flex;flex-wrap:wrap;gap:8px}
 .ind{font:600 13px var(--f-mono);background:var(--blue-soft);color:var(--blue);padding:5px 10px;border-radius:4px}
@@ -113,11 +117,14 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
   <nav class="nav"><a href="../">← Automation Lab</a><span>Resume</span></nav>
 
   <header class="hero">
-    <div>
+    <div class="who">
+      <img class="headshot" src="img/aidan.jpg" alt="Aidan Long" width="132" height="170">
+      <div>
       <span class="label">Senior RPA & agentic automation developer</span>
       <h1>Aidan <em>Long</em></h1>
       <p class="role">I find the work worth automating, then build it</p>
       <p class="lede">Five years at an automation consultancy, embedded with enterprise clients in healthcare, insurance and banking: running discovery, designing the process, building the bots and AI agents, and getting them adopted.</p>
+      </div>
     </div>
     <div class="contact" id="contact">
       <span class="where">Austin, TX</span>
@@ -155,6 +162,7 @@ footer{margin-top:24px;font-size:13px;color:var(--muted)}
     <div class="chips" id="chips"></div>
     <div class="job">
       <div>
+        <span class="logo co-logo"><img src="img/lydonia.svg" alt="Lydonia logo"></span>
         <h3>Senior RPA & APA Software Developer</h3>
         <div class="co"><b>Lydonia</b> (lydonia.ai), Westwood, MA · automation consultancy, 150+ customers</div>
         <div class="dates">May 2022 – Apr 2026</div>
