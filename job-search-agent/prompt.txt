@@ -1,0 +1,50 @@
+Run my daily job search update.
+
+My tracker: <YOUR SHEET LINK>
+Read its "My profile" tab first. Everything about me (tracks and target titles, titles to skip, locations, minimum pay, skills, base resume, Tailored Resumes folder, leads per day, things never to claim, sign-off, days before a follow-up, interview stories) comes from there. If a field is blank, work without it and tell me which one to fill in.
+
+RULES
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. Gmail is read only.
+- Only write to my tracker's Applications and Leads tabs, create Google Docs in my Tailored Resumes folder, and publish my "Job Search Daily" page. Never delete a row, never change My profile, and never overwrite anything I typed in the tracker.
+- Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Anything Claude should never claim", and must never contain placeholder text like [Name] or [add metric].
+- Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
+- If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
+- All dates are YYYY-MM-DD in my time zone.
+
+1. UPDATE APPLICATIONS FROM GMAIL (last 3 days)
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the thread, Notes).
+- Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
+- Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
+- Mark "No response" on rows still "Applied" after 30 days with no reply.
+- A recruiter email that names no specific job: don't add it. Flag it on the page and tell me to ask which role before sending personal details.
+
+2. INTERVIEW REQUESTS
+For each new interview request: put it at the top of the page with a link to the email. If I gave an interview stories Doc, name the 2-3 stories that best fit the role. If someone at that company is waiting on a reply from me, draft one.
+
+3. FOLLOW-UPS (Applications columns K-Q)
+- For every row with Status "Applied" or "Viewed by employer" and an empty Contact: find the best person to contact (the person named in the posting, else the likely hiring manager, team lead or recruiter for that team). Open their LinkedIn profile to confirm the name, title and company, and say how sure you are, e.g. "leads this team; not confirmed as hiring manager". Fill Contact, Contact LinkedIn, Cover letter (link, if one was made), LinkedIn note (under 300 characters), Follow-up message (3-5 sentences plus my sign-off), Follow-up due (date applied + my "days before a follow-up") and Follow-up status "Not sent". If nobody can be confirmed, say "No named contact found" with a LinkedIn people-search link, and leave the greeting as "Hi there".
+- Due today or overdue and still "Not sent": check the posting is still open, then list it on the page.
+- Status "Sent <date>" with no reply after the same number of days: write a short second nudge, set Follow-up status to "Sent <date>; nudge 2 due" and list it on the page. After a second nudge, stop.
+- Mark rows whose job was rejected or closed "Skip".
+
+4. FIND NEW JOBS
+Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+
+5. RESUME AND COVER LETTER FOR EACH NEW JOB
+In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
+
+6. FILL IN THE LEAD
+Company, Job title, Location, Tailored resume, Job posting, Who to contact (as in step 3), Find them on LinkedIn, LinkedIn intro (under 300 characters), Added (today), Applicants, Cover letter, Fit and gaps (one or two sentences: why it fits, and the biggest gap or stretch).
+
+7. PUBLISH MY "JOB SEARCH DAILY" PAGE
+Publish a private Claude page titled "Job Search Daily". After the first run, update that same page every day so the link stays the same. It is clean, readable on a phone, and in this order:
+- A one-line headline (interviews and what's due first), then counts: new matches, follow-ups due, sites not searched.
+- Interview requests (step 2).
+- Follow-ups due today: each with the job, posting link, contact, cover letter link, the LinkedIn note, a Copy note button, a Copy follow-up message button, and "I sent it" and "Skip" buttons. Then follow-ups drafted today that aren't due yet.
+- Tracker changes from step 1, with email links.
+- New jobs, grouped by track, then by location: company, title, location, pay, posted date, applicants, fit and gaps, and links to the posting, resume and cover letter, plus the contact and LinkedIn intro. Each job has an "I applied" button.
+- Checked and skipped (with reasons), possible duplicates, couldn't search, and sources.
+The buttons use my Google Sheets connection from the page. "I applied" first checks Applications for the same company + title; if it's not there, it adds a row (today's date, company, title, site, location, pay, "Applied", and a note with the posting link) and sets that job's Leads "Applied?" to "Applied <date>". "I sent it" writes "Sent <date>" and "Skip" writes "Skip" into Follow-up status, after checking that row still holds the same company. If the page is opened outside Claude, the buttons say so instead of failing.
+
+8. TELL ME
+Send one short message: interviews first, then follow-ups due, the number of new jobs with the top pick, anything that needs me (an unconfirmed application, a recruiter with no named job, blank profile fields), and the link to the page.

@@ -71,6 +71,14 @@ th{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;c
 td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
 .tablewrap{overflow-x:auto}
 footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line)}
+.steps{margin:16px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:80ch}
+.steps a,.box a{color:var(--accent)}
+code.cmd{font:500 13px var(--f-mono);background:var(--rule);padding:1px 5px;border-radius:3px;word-break:break-all}
+.promptbox{margin-top:16px;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.promptbox input{font:14px var(--f-mono);padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.promptbox pre{margin:0;max-height:340px;overflow:auto;white-space:pre-wrap;font:12.5px/1.55 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px}
+a.dl{font:600 14px var(--f-body);color:var(--accent);padding:10px 4px}
+.cta{display:inline-block;margin-top:14px;font:600 15px var(--f-body);background:var(--accent);color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px}
 footer p{margin:0 0 6px;font-size:13.5px;color:var(--muted);max-width:90ch}
 footer b{color:var(--ink)}
 </style>
@@ -85,6 +93,7 @@ footer b{color:var(--ink)}
       <span class="label">Agentic automation · case study</span>
       <h1>Job Search <em>Agent</em></h1>
       <p class="lede">I automated my own job search the way I'd automate a client process. Every weekday morning an agent updates my application tracker from my inbox, searches job boards and company career sites, tailors a one-page resume and cover letter for each match, finds who to contact, drafts the outreach, and publishes a daily page. I make the decisions: apply, reach out or skip. My taps on that page write straight back to the tracker.</p>
+      <a class="cta" href="#setup">Run it yourself →</a>
     </div>
     <div class="byline">Built by <b>Aidan Long</b><br>Intelligent automation developer<br><a href="../">← Automation Lab</a> · <a href="../resume/">Resume</a></div>
   </header>
@@ -149,6 +158,117 @@ footer b{color:var(--ink)}
     </div>
   </section>
 
+  <section id="setup">
+    <h2>Run it yourself</h2>
+    <p class="intro">Anyone can run their own copy. It takes about 20 minutes to set up, and everything stays in your own Google and Claude accounts. Nobody else, me included, can see your tracker, email or resumes. You can copy the prompt from this page, download it, or clone the folder from GitHub.</p>
+    <div class="cols">
+      <div class="box">
+        <h3>What you need</h3>
+        <ul>
+          <li>A paid Claude plan with scheduled tasks (claude.ai, desktop or mobile app).</li>
+          <li>Gmail, Google Drive and Google Sheets connected in Claude (Settings &gt; Connectors).</li>
+          <li>Your resume as a Google Doc. Upload a .docx to Drive, then File &gt; Save as Google Docs.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Get the files</h3>
+        <ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/1i0YSC3_3azpdeIgm5gTvqLqt7DUvPGPFQ177DPIiC50/copy" target="_blank" rel="noopener">Copy the tracker template</a> (Google Sheets: Start here, My profile, Applications, Leads).</li>
+          <li><a href="prompt.txt" download="job-search-agent-prompt.txt">Download the daily prompt</a> (plain text).</li>
+          <li>Or clone it: <code class="cmd">git clone https://github.com/aidanrslong/automation-lab</code>, then open <code class="cmd">job-search-agent/README.md</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><b>Copy the tracker.</b> Open the <a href="https://docs.google.com/spreadsheets/d/1i0YSC3_3azpdeIgm5gTvqLqt7DUvPGPFQ177DPIiC50/copy" target="_blank" rel="noopener">template</a> and click Make a copy.</li>
+      <li><b>Fill in the My profile tab.</b> The yellow column is yours, and the grey column shows an example. Be specific about each track's titles, your locations and your minimum pay, because they decide which jobs you get. Add your sign-off (name, phone, email) so follow-up messages are ready to send.</li>
+      <li><b>Set up your resume folder.</b> In Google Drive, make a folder called Tailored Resumes and put your base resume in it as a Google Doc. Paste the resume link and the folder link into My profile.</li>
+      <li><b>Connect your apps.</b> In Claude, go to Settings &gt; Connectors and connect Gmail, Google Drive and Google Sheets.</li>
+      <li><b>Paste your sheet link below,</b> then copy the prompt. The link is filled into the prompt on this page only and isn't sent anywhere.</li>
+      <li><b>Create the daily task.</b> Start a new Claude chat, paste the prompt, and add this line before you send it: "Make this a daily scheduled task at 7am my time, then run it once now so I can check it."</li>
+      <li><b>Open your Job Search Daily page.</b> The first run ends with a link to it. Open it in Claude and allow Google Sheets when asked, so its buttons can update your tracker. Pin it so it's easy to find each morning.</li>
+      <li><b>Check the first run.</b> If the titles are too broad or the city is wrong, fix My profile and tell Claude what to change. Every later run uses the updated profile.</li>
+    </ol>
+    <div class="promptbox">
+      <label for="sheet" class="label">Your tracker link (optional)</label>
+      <input id="sheet" type="url" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/...">
+      <div class="bar"><button type="button" id="copyPrompt">Copy the prompt</button><a class="dl" href="prompt.txt" download="job-search-agent-prompt.txt">Download prompt.txt</a><span class="msg" id="copyMsg"></span></div>
+      <pre id="prompt" tabindex="0" aria-label="Daily task prompt">Run my daily job search update.
+
+My tracker: &lt;YOUR SHEET LINK&gt;
+Read its "My profile" tab first. Everything about me (tracks and target titles, titles to skip, locations, minimum pay, skills, base resume, Tailored Resumes folder, leads per day, things never to claim, sign-off, days before a follow-up, interview stories) comes from there. If a field is blank, work without it and tell me which one to fill in.
+
+RULES
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. Gmail is read only.
+- Only write to my tracker's Applications and Leads tabs, create Google Docs in my Tailored Resumes folder, and publish my "Job Search Daily" page. Never delete a row, never change My profile, and never overwrite anything I typed in the tracker.
+- Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Anything Claude should never claim", and must never contain placeholder text like [Name] or [add metric].
+- Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
+- If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
+- All dates are YYYY-MM-DD in my time zone.
+
+1. UPDATE APPLICATIONS FROM GMAIL (last 3 days)
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the thread, Notes).
+- Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
+- Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
+- Mark "No response" on rows still "Applied" after 30 days with no reply.
+- A recruiter email that names no specific job: don't add it. Flag it on the page and tell me to ask which role before sending personal details.
+
+2. INTERVIEW REQUESTS
+For each new interview request: put it at the top of the page with a link to the email. If I gave an interview stories Doc, name the 2-3 stories that best fit the role. If someone at that company is waiting on a reply from me, draft one.
+
+3. FOLLOW-UPS (Applications columns K-Q)
+- For every row with Status "Applied" or "Viewed by employer" and an empty Contact: find the best person to contact (the person named in the posting, else the likely hiring manager, team lead or recruiter for that team). Open their LinkedIn profile to confirm the name, title and company, and say how sure you are, e.g. "leads this team; not confirmed as hiring manager". Fill Contact, Contact LinkedIn, Cover letter (link, if one was made), LinkedIn note (under 300 characters), Follow-up message (3-5 sentences plus my sign-off), Follow-up due (date applied + my "days before a follow-up") and Follow-up status "Not sent". If nobody can be confirmed, say "No named contact found" with a LinkedIn people-search link, and leave the greeting as "Hi there".
+- Due today or overdue and still "Not sent": check the posting is still open, then list it on the page.
+- Status "Sent &lt;date&gt;" with no reply after the same number of days: write a short second nudge, set Follow-up status to "Sent &lt;date&gt;; nudge 2 due" and list it on the page. After a second nudge, stop.
+- Mark rows whose job was rejected or closed "Skip".
+
+4. FIND NEW JOBS
+Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+
+5. RESUME AND COVER LETTER FOR EACH NEW JOB
+In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "&lt;Company&gt; - &lt;Job title&gt; - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "&lt;Company&gt; - &lt;Job title&gt; - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
+
+6. FILL IN THE LEAD
+Company, Job title, Location, Tailored resume, Job posting, Who to contact (as in step 3), Find them on LinkedIn, LinkedIn intro (under 300 characters), Added (today), Applicants, Cover letter, Fit and gaps (one or two sentences: why it fits, and the biggest gap or stretch).
+
+7. PUBLISH MY "JOB SEARCH DAILY" PAGE
+Publish a private Claude page titled "Job Search Daily". After the first run, update that same page every day so the link stays the same. It is clean, readable on a phone, and in this order:
+- A one-line headline (interviews and what's due first), then counts: new matches, follow-ups due, sites not searched.
+- Interview requests (step 2).
+- Follow-ups due today: each with the job, posting link, contact, cover letter link, the LinkedIn note, a Copy note button, a Copy follow-up message button, and "I sent it" and "Skip" buttons. Then follow-ups drafted today that aren't due yet.
+- Tracker changes from step 1, with email links.
+- New jobs, grouped by track, then by location: company, title, location, pay, posted date, applicants, fit and gaps, and links to the posting, resume and cover letter, plus the contact and LinkedIn intro. Each job has an "I applied" button.
+- Checked and skipped (with reasons), possible duplicates, couldn't search, and sources.
+The buttons use my Google Sheets connection from the page. "I applied" first checks Applications for the same company + title; if it's not there, it adds a row (today's date, company, title, site, location, pay, "Applied", and a note with the posting link) and sets that job's Leads "Applied?" to "Applied &lt;date&gt;". "I sent it" writes "Sent &lt;date&gt;" and "Skip" writes "Skip" into Follow-up status, after checking that row still holds the same company. If the page is opened outside Claude, the buttons say so instead of failing.
+
+8. TELL ME
+Send one short message: interviews first, then follow-ups due, the number of new jobs with the top pick, anything that needs me (an unconfirmed application, a recruiter with no named job, blank profile fields), and the link to the page.
+</pre>
+    </div>
+    <div class="cols" style="margin-top:16px">
+      <div class="box">
+        <h3>Using it day to day</h3>
+        <ul>
+          <li>Spend 15-20 minutes each morning on your daily page, top to bottom: answer interview requests, send the follow-ups that are due, then apply, starting with jobs marked Apply first.</li>
+          <li>Read every resume and cover letter before you send it. They're strong first drafts, not final ones.</li>
+          <li>Tap the buttons as you go, so follow-ups and second nudges come up at the right time.</li>
+          <li>Too many weak jobs? Narrow your titles or raise your minimum pay. Too few? Add a track or a location.</li>
+          <li>Change anything in plain words, in any Claude chat: "Update my daily job search task to skip staffing agencies" or "run it at 6am instead". When you land something, ask Claude to turn the task off.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>FAQ</h3>
+        <ul>
+          <li><b>Does it apply or send messages for me?</b> No. It never submits an application, sends an email or messages anyone. The buttons only update your own tracker.</li>
+          <li><b>Can it make things up on my resume?</b> It's told never to, and to only reorder and reword what's in your base resume. Read every version anyway.</li>
+          <li><b>Why don't the buttons work?</b> Open the page in Claude, not a plain browser tab, and allow Google Sheets when asked.</li>
+          <li><b>Why did it miss a job?</b> Some sites need a sign-in or block automated reading. The page lists those under "Couldn't search". You can paste a link into Claude to add a job yourself.</li>
+          <li><b>Does it work for any job or country?</b> Yes. It searches whatever tracks and locations you put in My profile.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section>
     <h2>Built with</h2>
     <p class="intro">A scheduled Claude agent running a written runbook, with Gmail (read only), Google Sheets, Google Drive and Docs, a browser for job boards, and a small web page whose buttons call the tracker through my own connector. The same pieces as a client automation: trigger, queue, rules, generation, validation, human review, reporting.</p>
@@ -156,6 +276,7 @@ footer b{color:var(--ink)}
 
   <footer>
     <p><b>Sample data only.</b> The companies, jobs and people on this page are made up. My real tracker, contacts and daily page are private.</p>
+    <p><b>Running your own copy?</b> It uses your accounts and your Claude plan. Read everything it writes before you send it.</p>
   </footer>
 </div>
 <script>
@@ -185,6 +306,18 @@ JOBS.forEach(j=>{
   });
   d.append(t,el('p','meta',j.meta),el('p',null,j.why),el('p','msg','Contact: '+j.contact),bq,bar);
   host.append(d);
+});
+})();
+
+(()=>{
+const pre=document.getElementById('prompt'),inp=document.getElementById('sheet'),msg=document.getElementById('copyMsg');
+const base=pre.textContent;
+function fill(){const v=inp.value.trim();pre.textContent=/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v)?base.replace('<YOUR SHEET LINK>',v):base;}
+inp.addEventListener('input',fill);
+document.getElementById('copyPrompt').addEventListener('click',async()=>{
+  fill();
+  try{await navigator.clipboard.writeText(pre.textContent);msg.textContent=inp.value.trim()?'Copied, with your sheet link filled in.':'Copied. Replace <YOUR SHEET LINK> with your copy\u2019s link.';}
+  catch(e){const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);msg.textContent='Copy is blocked here: the prompt is selected, so press Ctrl+C.';}
 });
 })();
 </script>
