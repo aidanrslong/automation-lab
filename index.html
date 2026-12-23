@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#f3f5f7; --sheet:#fff; --line:#d6dce3; --ink:#17222e; --muted:#5b6876;
-  --accent:#d9591f; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5;
+  --accent:#d9591f; --btn:#c24a14; --accent-soft:#fbe6dc; --blue:#2b5f8f; --blue-soft:#e1ebf5;
   --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -41,6 +41,20 @@ a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .status.on{background:var(--accent);color:#fff}
 .status.soon{background:var(--blue-soft);color:var(--blue)}
 .go{margin-top:auto;font:600 14px var(--f-body);color:var(--accent)}
+.creds{margin:14px 0 0;font-weight:600;font-size:16px;max-width:70ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;font:600 16px var(--f-body);text-decoration:none;border-radius:5px;padding:10px 16px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+.btn.big{font-size:19px;padding:14px 24px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.byline .btns{margin-top:12px;justify-content:flex-end;text-transform:none;letter-spacing:0}
+@media (max-width:760px){.byline{text-align:left}.byline .btns{justify-content:flex-start}}
+.cta{margin-top:40px;border:2px solid var(--ink);border-radius:8px;padding:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.cta h2{font:800 clamp(24px,4vw,34px)/1 var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0}
+.cta p{margin:8px 0 0;color:var(--muted)}
+.cta p a{color:var(--ink)}
 .how{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px}
 .how h2{font:800 24px var(--f-display);font-stretch:85%;text-transform:uppercase;margin:0 0 8px}
 .how p{color:var(--muted);max-width:80ch;margin:0 0 8px}
@@ -59,8 +73,11 @@ footer b{color:var(--ink)}
       <span class="label">UiPath · Automation Anywhere · Alteryx</span>
       <h1>Automation <em>Lab</em></h1>
       <p class="lede">Small AI agent demos for the questions automation teams answer every week: should we automate this, why does this bot keep breaking, and how do we make it sturdier. Each one runs in your browser.</p>
+      <p class="creds">5 years at Lydonia, an automation consultancy · Certified in UiPath (Advanced RPA Developer), Automation Anywhere (Advanced) and Alteryx (Designer Advanced)</p>
     </div>
-    <div class="byline">Built by <b>Aidan Long</b><br>Intelligent automation developer<br><a href="resume/" style="color:var(--accent)">View my resume →</a></div>
+    <div class="byline">Built by <b>Aidan Long</b><br>Intelligent automation developer
+      <div class="btns"><a class="btn primary big" href="resume/">View my resume →</a></div>
+    </div>
   </header>
 
   <div class="grid">
@@ -90,6 +107,17 @@ footer b{color:var(--ink)}
   <section class="how">
     <h2>How these work</h2>
     <p>Each demo is a single page with its logic in the browser, and nothing you type is saved. The optional Claude agent sends what you're looking at to the Claude API through a small proxy. Scores and estimates come from published vendor guidance plus each tool's own stated assumptions, which every page lists.</p>
+  </section>
+
+  <section class="cta" id="contact">
+    <div>
+      <h2>Get in touch</h2>
+      <p>Questions about a demo, or hiring for automation? <a href="mailto:aidan.rs.long@gmail.com">aidan.rs.long@gmail.com</a></p>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="mailto:aidan.rs.long@gmail.com">Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/aidan-long-55668b153" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
   </section>
 
   <footer>
